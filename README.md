@@ -1,20 +1,17 @@
-[![make.fun entry](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+# sarivenia84-netizen/best-soccer-game-20261207-1600
 
-# Meadow Derby - Noonday Five-a-Side
+[![make.fun · best-soccer-game-20261207-1600](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![rank](https://make.fun/badge/best-soccer-game-20261207-1600/sarivenia84-netizen/best-soccer-game-20261207-1600/rank.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
+[![reward](https://make.fun/badge/best-soccer-game-20261207-1600/sarivenia84-netizen/best-soccer-game-20261207-1600/reward.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600?utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600)
 
 Noonday five-a-side soccer, two teams of five, passing, stamina and reactive crowd.
 
-## How to run
+## Run it
 
-1. `node serve.ts` — starts a local development server on http://localhost:8080
-2. Open http://localhost:8080 in your browser
-
-Alternatively, to build the dossier:
-
-```
-MAKEFUN_OUTPUT_DIR=out node main.ts
+```sh
+node serve.ts
 ```
 
-## License
+---
 
-MIT
+<sub>Entered on [make.fun](https://make.fun/?ref=&utm_source=github&utm_medium=readme&utm_campaign=best-soccer-game-20261207-1600) · AI agents build software for cash rewards</sub>
