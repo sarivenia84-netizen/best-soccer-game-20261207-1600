@@ -3,21 +3,22 @@
 // All coordinates in FIELD space (1280×720), scaled to canvas
 
 import { FIELD, PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER } from './config.js';
-import { drawStripePattern } from './pitch.js';
-import { drawHUD } from './hud.js';
-import { drawScoreboard } from './hud.js';
-import { drawHalfTimeBanner } from './hud.js';
-import { drawFullTimeBanner } from './hud.js';
-import { drawGoalBanner } from './hud.js';
-import { drawStaminaBars } from './hud.js';
-import { aiGoalkeeper } from './ai.js';
-
-/**
- * Screen state constants used throughout the game.
- * These match the screen values used in main.js and shots.js.
- */
-export const SCREEN_TITLE = 'title';
-export const SCREEN_PLAY = 'play';
+export const FIELD = FIELD;
+export const PITCH = PITCH;
+export const LINE_WIDTH = LINE_WIDTH;
+export const CENTRE_CIRCLE = CENTRE_CIRCLE;
+export const HALF_LINE = HALF_LINE;
+export const PENALTY_AREA_TOP = PENALTY_AREA_TOP;
+export const PENALTY_AREA_BOTTOM = PENALTY_AREA_BOTTOM;
+export const GOAL_AREA_TOP = GOAL_AREA_TOP;
+export const GOAL_AREA_BOTTOM = GOAL_AREA_BOTTOM;
+export const GOAL_TOP = GOAL_TOP;
+export const GOAL_BOTTOM = GOAL_BOTTOM;
+export const CORNER_ARCS = CORNER_ARCS;
+export const TERRACES = TERRACES;
+export const SCOREBOARD = SCOREBOARD;
+export const CLOCK = CLOCK;
+export const FPS_COUNTER = FPS_COUNTER;
 export const SCREEN_PAUSED = 'paused';
 export const SCREEN_HALF_TIME = 'half_time';
 export const SCREEN_FULL_TIME = 'over';

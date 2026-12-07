@@ -2,6 +2,7 @@
 // Keyboard + mouse state, control switching, action flags
 
 import { FIELD } from './config.js';
+export const FIELD = FIELD;
 
 // Key code sets
 const LEFT_KEYS = new Set(['ArrowLeft', 'KeyA']);

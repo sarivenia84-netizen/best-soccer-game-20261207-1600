@@ -3,9 +3,21 @@
 // step(dt, direction, sprintFlag) returns events bitmask
 
 import { FIELD, STEP } from './config.js';
+export const FIELD = FIELD;
+export const STEP = STEP;
 import { createPlayer } from './players.js';
+export const createPlayer = createPlayer;
 import { createBall } from './ball.js';
+export const createBall = createBall;
 import { PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM } from './pitch.js';
+export const PENALTY_AREA_TOP = PENALTY_AREA_TOP;
+export const PENALTY_AREA_BOTTOM = PENALTY_AREA_BOTTOM;
+export const GOAL_TOP = GOAL_TOP;
+export const GOAL_BOTTOM = GOAL_BOTTOM;
+import { aiGoalkeeper, aiTeammate, aiOpponent } from './ai.js';
+export const aiGoalkeeper = aiGoalkeeper;
+export const aiTeammate = aiTeammate;
+export const aiOpponent = aiOpponent;
 
 // Event flags (bitmask)
 export const EVENT = {

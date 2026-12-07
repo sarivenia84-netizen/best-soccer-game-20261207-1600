@@ -1,7 +1,10 @@
 // Meadow Derby — players.js
 // Player class: kits, formation slots, stamina, sprint, slide tackle
 
-import { TEAM, PLAYER } from './config.js';
+import { TEAM, PLAYER, FIELD } from './config.js';
+export const TEAM = TEAM;
+export const PLAYER = PLAYER;
+export const FIELD = FIELD;
 
 /**
  * Creates a player with team assignment, formation position, and state.

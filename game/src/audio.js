@@ -1,7 +1,9 @@
 // Meadow Derby — audio.js
 // WebAudio crowd bed, whistles, roars, kick thump, mute
 
+import { FIELD } from './config.js';
 export const AudioContext = window.AudioContext || window.webkitAudioContext;
+export const FIELD = FIELD;
 
 // Global state
 let audioContext = null;

@@ -3,6 +3,8 @@
 // Uses vector physics with 2D velocity
 
 import { BALL, FIELD } from './config.js';
+export const BALL = BALL;
+export const FIELD = FIELD;
 
 /**
  * Creates a ball with physics properties at the given position.

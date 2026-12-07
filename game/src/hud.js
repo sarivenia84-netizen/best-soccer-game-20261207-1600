@@ -2,6 +2,9 @@
 // Scoreboard, clock, stamina bars, banners (GOAL / HALF TIME / FULL TIME), confetti
 
 import { FIELD, HUD, MATCH } from './config.js';
+export const FIELD = FIELD;
+export const HUD = HUD;
+export const MATCH = MATCH;
 
 // HUD state
 let confettiParticles = [];

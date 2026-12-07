@@ -2,7 +2,9 @@
 // Pitch geometry, markings, terraces/crowd drawing data
 // All coordinates are in FIELD space (1280×720)
 
-import { FIELD } from './config.js';
+import { FIELD, PITCH } from './config.js';
+export const FIELD = FIELD;
+export const PITCH = PITCH;
 
 // Pitch line width in logical pixels
 export const LINE_WIDTH = 8;

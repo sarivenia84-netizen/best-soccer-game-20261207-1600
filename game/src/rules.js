@@ -2,6 +2,9 @@
 // Match clock, score, kick-offs, halves, full time state machine
 
 import { FIELD, MATCH, PITCH } from './config.js';
+export const FIELD = FIELD;
+export const MATCH = MATCH;
+export const PITCH = PITCH;
 
 // Match state
 export const MATCH_STATE = {

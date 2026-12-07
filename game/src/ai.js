@@ -2,7 +2,12 @@
 // Teammate and opponent decision logic (chase/press/zone/return)
 // Goalkeeper state machine
 
-import { FIELD, AI } from './config.js';
+import { FIELD, PITCH, AI } from './config.js';
+export const FIELD = FIELD;
+export const PITCH = PITCH;
+export const AI = AI;
+export const createRandom = createRandom;
+
 import { createRandom } from './random.js';
 
 // Teammate AI: holds formation offsets and presses ball when in zone

@@ -1,6 +1,9 @@
 // Meadow Derby — random.js
 // Seeded PRNG (xor126) for deterministic game states with ?seed=N
 
+import { FIELD } from './config.js';
+export { FIELD };
+
 // 64-bit state stored as two 32-bit words
 export function createRandom(seed) {
   // Initialize state from seed; odd seed ensures non-zero state
