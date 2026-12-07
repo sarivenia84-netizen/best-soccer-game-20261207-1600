@@ -64,7 +64,9 @@ export const PITCH = {
   // Goal area (small rectangle)
   goalAreaWidth: 200,
   goalAreaHeight: 120,
-  // Goal dimensions (centred at left/right edges, at ground level)
+  // Goal dimensions (at left/right edges, at ground level, landscape orientation)
+  // Left goal (Foxes) at x=20, centered vertically in goal area
+  // Right goal (Otters) at x=FIELD.width - goalWidth, centered vertically in goal area
   goalWidth: 200,
   goalHeight: 120,
   // Corner arc radius
@@ -149,6 +151,14 @@ export const GOAL_AREA_TOP = { x: 0, y: 0, width: 200, height: 120 }; // placeho
 export const GOAL_AREA_BOTTOM = { x: 0, y: 0, width: 200, height: 120 }; // placeholder
 export const GOAL_TOP = { x: 540, y: 0, width: 200, height: 120 }; // placeholder
 export const GOAL_BOTTOM = { x: 540, y: 480, width: 200, height: 120 }; // placeholder
+
+// Landscape orientation pitch geometry constants
+export const PENALTY_AREA_LEFT = { x: 0, y: 0, width: 320, height: 180 };
+export const PENALTY_AREA_RIGHT = { x: 0, y: 0, width: 320, height: 180 };
+export const GOAL_AREA_LEFT = { x: 0, y: 0, width: 200, height: 120 };
+export const GOAL_AREA_RIGHT = { x: 0, y: 0, width: 200, height: 120 };
+export const GOAL_LEFT = { x: 100, y: 280, width: 200, height: 120 };
+export const GOAL_RIGHT = { x: 1180, y: 280, width: 200, height: 120 };
 export const CORNER_ARCS = [ // placeholder
   { x: 0, y: 0, radius: 60, quadrant: 'top-left' },
   { x: 0, y: 0, radius: 60, quadrant: 'top-right' },

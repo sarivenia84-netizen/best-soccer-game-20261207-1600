@@ -5,7 +5,7 @@
 import { FIELD, STEP, BALL, PLAYER } from './config.js';
 import { createPlayer } from './players.js';
 import { createBall } from './ball.js';
-import { PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM } from './pitch.js';
+import { PENALTY_AREA_LEFT, PENALTY_AREA_RIGHT, GOAL_LEFT, GOAL_RIGHT } from './pitch.js';
 import { aiGoalkeeper, aiTeammate, aiOpponent } from './ai.js';
 
 // Event flags (bitmask)

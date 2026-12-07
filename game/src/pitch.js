@@ -35,78 +35,62 @@ export const HALF_LINE = {
   y2: FIELD.height, // 760 (bottom)
 };
 
-// Penalty areas - top (attacking for bottom team)
-export const PENALTY_AREA_TOP = {
-  x: (FIELD.width - PITCH.penaltyAreaWidth) / 2, // (1280-320)/2 = 480
-  y: 0,
+// Penalty areas - left and right (landscape orientation)
+export const PENALTY_AREA_LEFT = {
+  x: 0,
+  y: (FIELD.height - PITCH.penaltyAreaHeight) / 2, // centered vertically
   width: PITCH.penaltyAreaWidth,
   height: PITCH.penaltyAreaHeight,
 };
 
-// Penalty area - bottom (attacking for top team)
-export const PENALTY_AREA_BOTTOM = {
-  x: (FIELD.width - PITCH.penaltyAreaWidth) / 2, // 480
-  y: FIELD.height - PITCH.penaltyAreaHeight, // 760-180 = 580
+export const PENALTY_AREA_RIGHT = {
+  x: FIELD.width - PITCH.penaltyAreaWidth, // 1280-320 = 960
+  y: (FIELD.height - PITCH.penaltyAreaHeight) / 2, // centered vertically
   width: PITCH.penaltyAreaWidth,
   height: PITCH.penaltyAreaHeight,
 };
 
-// Penalty spots
-export const PENALTY_SPOT_TOP = {
-  x: FIELD.width / 2, // 640
-  y: PITCH.penaltySpotDistance, // 280
+// Penalty spots - left and right
+export const PENALTY_SPOT_LEFT = {
+  x: PITCH.penaltySpotDistance, // 280
+  y: FIELD.height / 2, // 380
 };
 
-export const PENALTY_SPOT_BOTTOM = {
-  x: FIELD.width / 2, // 640
-  y: FIELD.height - PITCH.penaltySpotDistance, // 760-280 = 480
+export const PENALTY_SPOT_RIGHT = {
+  x: FIELD.width - PITCH.penaltySpotDistance, // 1280-280 = 1000
+  y: FIELD.height / 2, // 380
 };
 
 // Goal areas (small rectangles) — landscape: goals on left/right edges
-export const GOAL_AREA_TOP = {
+export const GOAL_AREA_LEFT = {
   x: 0, // left edge
-  y: 0,
+  y: (FIELD.height - PITCH.goalAreaHeight) / 2, // centered vertically
   width: PITCH.goalAreaWidth, // 200
   height: PITCH.goalAreaHeight, // 120
 };
 
-export const GOAL_AREA_BOTTOM = {
+export const GOAL_AREA_RIGHT = {
   x: FIELD.width - PITCH.goalAreaWidth, // 1280-200 = 1080
-  y: 0,
+  y: (FIELD.height - PITCH.goalAreaHeight) / 2, // centered vertically
   width: PITCH.goalAreaWidth, // 200
   height: PITCH.goalAreaHeight, // 120
 };
 
 // Goals - left and right (at ground level, centred vertically in goal area)
 // Foxes goal on left, Otters goal on right (landscape orientation)
-export const GOAL_TOP = {
+export const GOAL_LEFT = {
   x: PITCH.goalAreaWidth / 2, // 100 - left goal centered in goal area
   y: PITCH.goalAreaHeight / 2 - PITCH.goalHeight / 2, // vertical center in goal area
   width: PITCH.goalWidth, // 200
   height: PITCH.goalHeight, // 120
 };
 
-export const GOAL_BOTTOM = {
-  x: FIELD.width - PITCH.goalAreaWidth - PITCH.goalWidth / 2, // 1080 - 100 = 980... wait let me recalc
-  // Actually: goal at right edge, centered vertically
-  x: FIELD.width - PITCH.goalAreaWidth, // 1080 - the goal area starts at 1080, goal x within it
-  // Hmm, let me think about this more carefully.
-  // The goal area is 200 wide starting from left=0 for top, left=1080 for bottom
-  // The goal is 200 wide, so if goal area starts at x=0, and goal is 200 wide, goal.x = goalAreaWidth/2 = 100
-  // For bottom goal area at x=1080 (1280-200), goal.x = 1080 + 100 = 1180? No...
-  // Actually from the original code: GOAL_TOP was at x=540 (center of 1280), so landscape puts goals on sides.
-  // Let me re-express: 
-  // Top goal (old): x=540, centered in 1280-wide pitch. In landscape, left goal at x = goalAreaWidth/2 = 100
-  // Bottom goal (old): x=540, centered in 1280-wide pitch. In landscape, right goal.
-  // The goal area for bottom is at x = FIELD.width - PITCH.goalAreaWidth = 1080
-  // The goal within that area should be centered: x = 1080 + (200-200) = 1080? No...
-  // Let me just use: right goal x = FIELD.width - PITCH.goalAreaWidth - PITCH.goalWidth / 2 + PITCH.goalAreaWidth / 2... 
-  // Actually simplest: left goal at x = PITCH.goalAreaWidth / 2 = 100, right goal at x = FIELD.width - PITCH.goalAreaWidth / 2 = 1180
+export const GOAL_RIGHT = {
   x: FIELD.width - PITCH.goalAreaWidth / 2, // 1280 - 100 = 1180
   y: PITCH.goalAreaHeight / 2 - PITCH.goalHeight / 2, // vertical center in goal area
   width: PITCH.goalWidth, // 200
   height: PITCH.goalHeight, // 120
-};
+}
 
 // Corner arcs (four corners)
 export const CORNER_ARCS = [

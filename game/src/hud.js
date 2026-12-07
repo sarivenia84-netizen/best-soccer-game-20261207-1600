@@ -71,34 +71,70 @@ function drawConfetti(context) {
   context.globalAlpha = 1;
 }
 
-// Draw centered scoreboard
-export function drawScoreboard(context, score, bestScore) {
-  const { panelWidth, panelHeight, scoreFontSize } = HUD;
-  const panelWidthActual = panelWidth + 40; // extra space for team labels
+// Draw single clean scoreboard bar at top-centre
+// Format: "MEADOW FOXES  2 - 1  CREEK OTTERS   •   63'"
+export function drawScoreboard(context, score, bestScore, clock) {
+  const { panelWidth, panelHeight, scoreFontSize, clockFontSize } = HUD;
 
-  // Draw panel background - centered at top
+  // Draw single dark rounded rectangle background
+  // Approximated with fillRect - text will be inside
   context.fillStyle = '#2a2a2a';
-  const panelX = (FIELD.width - panelWidthActual) / 2;
-  context.fillRect(panelX, 0, panelWidthActual, panelHeight);
+  const barHeight = 40;
+  const barWidth = FIELD.width - 80; // full width with margins
+  const barX = 40;
+  const barY = 20;
+  context.fillRect(barX, barY, barWidth, barHeight);
 
-  // Team names / scores
   context.fillStyle = '#ffffff';
-  context.font = `${scoreFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
   context.textAlign = 'center';
+  context.font = `${scoreFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
 
-  // Left team name and score
-  const leftScore = score.FOXES;
-  context.fillText('Foxes', panelX + 40, 35);
-  context.fillText(`${leftScore}`, panelX + 40, 55);
+  // Build the scoreboard text: "MEADOW FOXES  2 - 1  CREEK OTTERS   •   63'"
+  const team1Name = 'MEADOW FOXES';
+  const team2Name = 'CREEK OTTERS';
 
-  // Right team name and score
-  const rightScore = score.OTTERS;
-  context.fillText('Otters', panelX + panelWidthActual - 40, 35);
-  context.fillText(`${rightScore}`, panelX + panelWidthActual - 40, 55);
+  // Clock text from the match clock
+  const gameTime = clock ? clock.getGameTime() : '00\'';
 
-  // Match title
-  context.font = '20px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText('MEADOW FOXES', FIELD.width / 2, 55);
+  // Single line with all elements spaced evenly
+  // Calculate total text width and position each element
+  const elementWidths = {
+    meadowFoxes: context.measureText(team1Name).width,
+    gap1: 40,
+    teamScore1: context.measureText(score.FOXES).width,
+    dash: 10,
+    teamScore2: context.measureText(score.OTTERS).width,
+    gap2: 20,
+    clockSymbol: context.measureText("'").width,
+    minutes: context.measureText(gameTime).width,
+  };
+
+  // Total width of all elements
+  const totalWidth = Object.values(elementWidths).reduce((a, b) => a + b, 0);
+  let x = barX + barWidth / 2 - totalWidth / 2;
+
+  // "MEADOW FOXES"
+  context.fillText(team1Name, x, barY + 28);
+  x += elementWidths.meadowFoxes + elementWidths.gap1;
+
+  // score
+  context.fillText(`${score.FOXES}`, x, barY + 28);
+  x += elementWidths.teamScore1 + elementWidths.dash;
+
+  // " - "
+  context.fillText(' - ', x, barY + 28);
+  x += elementWidths.dash;
+
+  // "CREEK OTTERS"
+  context.fillText(team2Name, x, barY + 28);
+  x += elementWidths.teamScore2 + elementWidths.gap2;
+
+  // "•"
+  context.fillText('•', x, barY + 28);
+  x += elementWidths.clockSymbol;
+
+  // clock "63'"
+  context.fillText(gameTime, x, barY + 28);
 }
 
 // Draw clock function - placed in scoreboard area at top-centre
@@ -221,7 +257,7 @@ export function drawHUD(context, clock, players, showHalfTime = false, showFullT
   drawClock(context, clock);
 
   // Draw scoreboard
-  drawScoreboard(context, matchClock.score, 0);
+  drawScoreboard(context, matchClock.score, 0, clock);
 
   // Update and draw confetti
   const dt = 1 / 60;

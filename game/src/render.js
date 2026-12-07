@@ -2,7 +2,8 @@
 // Draws pitch, terraces, players, ball, shadows, effect layer
 // All coordinates in FIELD space (1280×720), scaled to canvas
 
-import { PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER, FIELD, PLAYER, BALL, TEAM_FOXES_KIT, TEAM_OTTERS_KIT, FOXES_KIT, OTTERS_KIT, drawStripePattern } from './config.js';
+import { PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_LEFT, PENALTY_AREA_RIGHT, GOAL_AREA_LEFT, GOAL_AREA_RIGHT, GOAL_LEFT, GOAL_RIGHT, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER, FIELD, PLAYER, BALL, TEAM_FOXES_KIT, TEAM_OTTERS_KIT, FOXES_KIT, OTTERS_KIT, drawStripePattern } from './config.js';
+import { PENALTY_AREA_LEFT as PENALTY_LEFT, PENALTY_AREA_RIGHT as PENALTY_RIGHT, GOAL_AREA_LEFT as GOAL_AREA_L, GOAL_AREA_RIGHT as GOAL_AREA_R, GOAL_LEFT as GOAL_L, GOAL_RIGHT as GOAL_R } from './pitch.js';
 import { drawClock, drawScoreboard, drawHalfTimeBanner, drawFullTimeBanner, drawGoalBanner } from './hud.js';
 import { matchClock } from './rules.js';
 
@@ -119,29 +120,29 @@ export function createRenderer(canvas) {
   }
 
   function drawPenaltyAreas(context) {
-    // Top penalty area
-    drawRectWithCorrection(context, PENALTY_AREA_TOP, '#FFFFFF', LINE_WIDTH);
+    // Left penalty area
+    drawRectWithCorrection(context, PENALTY_LEFT, '#FFFFFF', LINE_WIDTH);
 
-    // Bottom penalty area
-    drawRectWithCorrection(context, PENALTY_AREA_BOTTOM, '#FFFFFF', LINE_WIDTH);
+    // Right penalty area
+    drawRectWithCorrection(context, PENALTY_RIGHT, '#FFFFFF', LINE_WIDTH);
   }
 
   function drawGoalAreas(context) {
-    // Top goal area
-    drawRectWithCorrection(context, GOAL_AREA_TOP, '#FFFFFF', LINE_WIDTH);
+    // Left goal area
+    drawRectWithCorrection(context, GOAL_AREA_L, '#FFFFFF', LINE_WIDTH);
 
-    // Bottom goal area
-    drawRectWithCorrection(context, GOAL_AREA_BOTTOM, '#FFFFFF', LINE_WIDTH);
+    // Right goal area
+    drawRectWithCorrection(context, GOAL_AREA_R, '#FFFFFF', LINE_WIDTH);
   }
 
   function drawGoals(context) {
-    // Top goal
+    // Left goal
     context.fillStyle = '#FFFFFF';
-    context.fillRect(GOAL_TOP.x, GOAL_TOP.y, GOAL_TOP.width, GOAL_TOP.height);
+    context.fillRect(GOAL_L.x, GOAL_L.y, GOAL_L.width, GOAL_L.height);
 
-    // Bottom goal
+    // Right goal
     context.fillStyle = '#FFFFFF';
-    context.fillRect(GOAL_BOTTOM.x, GOAL_BOTTOM.y, GOAL_BOTTOM.width, GOAL_BOTTOM.height);
+    context.fillRect(GOAL_R.x, GOAL_R.y, GOAL_R.width, GOAL_R.height);
   }
 
   function drawCornerArcs(context) {
