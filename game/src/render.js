@@ -2,7 +2,7 @@
 // Draws pitch, terraces, players, ball, shadows, effect layer
 // All coordinates in FIELD space (1280×720), scaled to canvas
 
-import { PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER, FIELD, PLAYER, BALL, TEAM_FOXES_KIT, TEAM_OTTERS_KIT, FOXES_KIT, OTTERS_KIT } from './config.js';
+import { PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER, FIELD, PLAYER, BALL, TEAM_FOXES_KIT, TEAM_OTTERS_KIT, FOXES_KIT, OTTERS_KIT, drawStripePattern } from './config.js';
 import { drawClock, drawScoreboard, drawHalfTimeBanner, drawFullTimeBanner, drawGoalBanner } from './hud.js';
 import { matchClock } from './rules.js';
 
@@ -40,8 +40,8 @@ export function createRenderer(canvas) {
     context.fillStyle = '#87CEEB'; // sky blue
     context.fillRect(0, 0, FIELD.width, FIELD.height);
 
-    // Draw ground with stripe pattern
-    drawGround(context);
+    // Draw ground with stripe pattern from pitch.js
+    drawStripePattern(context);
 
     // Draw centre circle
     drawCentreCircle(context);
@@ -303,7 +303,7 @@ export function createRenderer(canvas) {
 
   // Main draw function
   function draw(state, screen, best) {
-    const { worldState, players, ball } = state;
+    const { worldState, players, ball, clock } = state;
 
     resize();
 
@@ -318,18 +318,18 @@ export function createRenderer(canvas) {
     if (screen === 'title') {
       drawTitleScreen(context);
     } else if (screen === 'play' || screen === 'paused') {
-      drawField(context, state.worldState, players, ball);
+      drawField(context, worldState, players, ball);
 
       // Draw HUD on top
-      drawMatchState(context, state.clock, screen === 'paused' ? true : false, false);
+      drawMatchState(context, clock, screen === 'paused' ? true : false, false);
     } else if (screen === 'over') {
-      drawField(context, state.worldState, players, ball);
+      drawField(context, worldState, players, ball);
 
       // Draw full-time banner
-      drawFullTimeBanner(context, matchClock.score);
+      drawFullTimeBanner(context, clock ? clock.score : matchClock.score);
 
       // Draw final score
-      drawFinalScore(context, matchClock.score);
+      drawFinalScore(context, clock ? clock.score : matchClock.score);
     }
 
     // Draw FPS counter (debug)
@@ -363,6 +363,9 @@ export function createRenderer(canvas) {
   }
 
   function drawFinalScore(context, score) {
+    // Final score is now drawn inside the full-time banner,
+    // so this function draws a simplified "Press R for rematch" cue
+    // or can be used for other screen modes
     context.fillStyle = 'rgba(255, 255, 0, 0.8)';
     const width = 400;
     const height = 60;

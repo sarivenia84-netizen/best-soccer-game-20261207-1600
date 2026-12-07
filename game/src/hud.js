@@ -71,41 +71,48 @@ function drawConfetti(context) {
   context.globalAlpha = 1;
 }
 
-// Draw scoreboard
+// Draw centered scoreboard
 export function drawScoreboard(context, score, bestScore) {
   const { panelWidth, panelHeight, scoreFontSize } = HUD;
+  const panelWidthActual = panelWidth + 40; // extra space for team labels
 
-  // Draw panel background
+  // Draw panel background - centered at top
   context.fillStyle = '#2a2a2a';
-  context.fillRect(FIELD.width - panelWidth, 0, panelWidth, panelHeight);
+  const panelX = (FIELD.width - panelWidthActual) / 2;
+  context.fillRect(panelX, 0, panelWidthActual, panelHeight);
 
   // Team names / scores
   context.fillStyle = '#ffffff';
   context.font = `${scoreFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
   context.textAlign = 'center';
 
-  // Left team score
+  // Left team name and score
   const leftScore = score.FOXES;
-  context.fillText(`${leftScore}`, FIELD.width - panelWidth + 80, 35);
+  context.fillText('Foxes', panelX + 40, 35);
+  context.fillText(`${leftScore}`, panelX + 40, 55);
 
-  // Right team score
+  // Right team name and score
   const rightScore = score.OTTERS;
-  context.fillText(`${rightScore}`, FIELD.width - 80, 35);
+  context.fillText('Otters', panelX + panelWidthActual - 40, 35);
+  context.fillText(`${rightScore}`, panelX + panelWidthActual - 40, 55);
 
-  // Label
-  context.fillText('Foxes', FIELD.width - panelWidth + 40, 55);
-  context.fillText('Otters', FIELD.width - 40, 55);
+  // Match title
+  context.font = '20px system-ui, -apple-system, "Segoe UI", sans-serif';
+  context.fillText('MEADOW FOXES', FIELD.width / 2, 55);
 }
 
-// Draw clock function
+// Draw clock function - placed in scoreboard area at top-centre
 export function drawClock(context, clock) {
   const { clockFontSize } = HUD;
   const gameTime = clock.getGameTime();
 
   context.fillStyle = '#ffffff';
   context.font = `${clockFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-  context.textAlign = 'right';
-  context.fillText(gameTime, FIELD.width - 20, 35);
+  context.textAlign = 'center';
+  // Clock inside the scoreboard panel, to the right of the scores
+  const panelWidthActual = 360 + 40; // HUD.panelWidth + label space
+  const panelX = (FIELD.width - panelWidthActual) / 2;
+  context.fillText(gameTime, panelX + panelWidthActual - 40, 35);
 }
 
 // Draw half-time banner
@@ -122,29 +129,35 @@ export function drawHalfTimeBanner(context) {
   context.fillText('HALF TIME', FIELD.width / 2, FIELD.groundY + 50);
 }
 
-// Draw full-time banner
+// Draw full-time banner with clean layout
 export function drawFullTimeBanner(context, score) {
-  const height = 80;
+  const bannerHeight = 60;
+  const lineHeight = 24;
+  const margin = 20;
   const width = FIELD.width;
 
-  const winner = score.FOXES > score.OTTERS ? 'FOXES' : score.OTTERS > score.FOXES ? 'OTTERS' : 'DRAW';
+  const winner = score.FOXES > score.OTTERS ? 'Meadow Foxes win' : score.OTTERS > score.FOXES ? 'Creek Otters win' : 'Draw';
 
+  // FULL TIME banner centred above the final score line
   context.fillStyle = 'rgba(255, 255, 0, 0.9)';
-  context.fillRect(0, FIELD.groundY + 20, width, height);
+  context.fillRect(0, FIELD.groundY + margin, width, bannerHeight);
 
   context.fillStyle = '#000000';
-  context.font = '36px system-ui, -apple-system, "Segoe UI", sans-serif';
+  context.font = '32px system-ui, -apple-system, "Segoe UI", sans-serif';
   context.textAlign = 'center';
-  context.fillText(`FULL TIME`, FIELD.width / 2, FIELD.groundY + 50);
+  context.fillText(`FULL TIME`, FIELD.width / 2, FIELD.groundY + margin + 32);
 
+  // Final score line below the banner
   context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText(`Final: Foxes ${score.FOXES} - ${score.OTTERS} Otters`, FIELD.width / 2, FIELD.groundY + 75);
+  context.fillText(`Final: ${score.FOXES} - ${score.OTTERS}`, FIELD.width / 2, FIELD.groundY + margin + bannerHeight + lineHeight);
 
-  if (winner !== 'DRAW') {
-    context.fillText(`Winner: ${winner}`, FIELD.width / 2, FIELD.groundY + 95);
-  } else {
-    context.fillText('Draw!', FIELD.width / 2, FIELD.groundY + 95);
-  }
+  // Winner name below the score
+  context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
+  context.fillText(winner, FIELD.width / 2, FIELD.groundY + margin + bannerHeight + lineHeight * 2);
+
+  // "Press R for rematch" at the bottom
+  context.font = '18px system-ui, -apple-system, "Segoe UI", sans-serif';
+  context.fillText('Press R for rematch', FIELD.width / 2, FIELD.height - margin);
 }
 
 // Draw GOAL banner

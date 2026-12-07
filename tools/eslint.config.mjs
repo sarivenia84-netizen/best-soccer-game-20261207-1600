@@ -1,7 +1,6 @@
-import globals from "./globals.mjs";
 export default [
   {
-    files: ["game/src/*.js"],
+    files: ["**/game/src/*.js"],
     languageOptions: {
       ecmaVersion: 2024,
       sourceType: "module",

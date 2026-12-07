@@ -93,17 +93,18 @@ function runShot(name, seedVal) {
   const shotWorld = createWorld(random);
   const shotBall = createBall(FIELD.width / 2, FIELD.groundY / 2);
 
-  // The world internal players - we need to expose them
-  // For now, stageShot works with the world's internal state
-  // We'll add players to the shot world state
-  // Actually the stageShot function from shots.js handles this
-
+  // Stage the deterministic shot state
   const scene = stageShot(name, shotWorld, shotBall);
+
+  // Thread the matchClock state so HUD reads correct score/time
+  // matchClock is the global instance from rules.js
+  matchClock.elapsedGameSeconds = scene.best.minutes * 60;
+  matchClock.score = { ...scene.best.score };
 
   let painted = 0;
   function paint() {
     renderer.draw(
-      { worldState: shotWorld.state, players: shotWorld.players, ball: shotBall },
+      { worldState: shotWorld.state, players: shotWorld.players, ball: shotBall, clock: matchClock },
       scene.screen,
       scene.best
     );

@@ -1,7 +1,7 @@
 // Meadow Derby — config.js
 // All constants tuned for a 1280×720 top-down five-a-side pitch.
 
-export const FIELD = { width: 1280, height: 720, groundY: 600 };
+export const FIELD = { width: 1280, height: 760, groundY: 600 };
 
 export const STEP = 1 / 60;
 
@@ -109,6 +109,30 @@ export const HUD = {
   goalBannerFontSize: 36,
   confettiParticles: 120,
 };
+
+export function drawStripePattern(context) {
+  // Base ground color
+  context.fillStyle = '#228B22'; // forest green
+  context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+
+  // Draw horizontal stripe pattern
+  const stripeHeight = PITCH.stripeHeight;
+  const stripeColors = PITCH.stripeColors;
+
+  for (let y = 0; y < FIELD.height; y += stripeHeight * 2) {
+    // Two stripes: light then dark
+    const y1 = y;
+    const y2 = y + stripeHeight;
+
+    if (y2 <= FIELD.height) {
+      context.fillStyle = stripeColors[0]; // light green
+      context.fillRect(0, y1, FIELD.width, stripeHeight);
+
+      context.fillStyle = stripeColors[1]; // dark green
+      context.fillRect(0, y2, FIELD.width, stripeHeight);
+    }
+  }
+}
 
 export const EFFECTS = {
   confettiLifetime: 2.0,
