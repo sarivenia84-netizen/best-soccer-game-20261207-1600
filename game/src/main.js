@@ -74,7 +74,7 @@ function init() {
   const params = new URLSearchParams(window.location.search);
   const shot = params.get('shot');
   const seedParam = Number.parseInt(params.get('seed') ?? '', 10);
-  const seedVal = Number.isInteger(seedParam) ? seedParam : seedVal;
+  const seedVal = Number.isInteger(seedParam) ? seedParam : 1;
 
   if (shot) {
     runShot(shot, seedVal);
