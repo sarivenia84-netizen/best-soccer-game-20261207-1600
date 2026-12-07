@@ -286,7 +286,7 @@ export function createRenderer(canvas) {
   function drawMatchState(context, clock, showHalfTime, showFullTime) {
     drawClock(context, clock);
 
-    drawScoreboard(context, matchClock.score, 0);
+    drawScoreboard(context, matchClock.score, 0, matchClock);
 
     if (showHalfTime) {
       drawHalfTimeBanner(context);

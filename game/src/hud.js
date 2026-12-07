@@ -77,10 +77,10 @@ export function drawScoreboard(context, score, bestScore, clock) {
   const { scoreFontSize, clockFontSize } = HUD;
 
   // Draw dark rounded rectangle background
-  // x = FIELD.width/2 - 380, y = 8, w = 760, h = 44
-  const rectX = FIELD.width / 2 - 380;
+  // x = FIELD.width/2 - 410, y = 8, w = 820, h = 44
+  const rectX = FIELD.width / 2 - 410;
   const rectY = 8;
-  const rectW = 760;
+  const rectW = 820;
   const rectH = 44;
   context.fillStyle = '#2a2a2a';
   context.fillRect(rectX, rectY, rectW, rectH);
@@ -100,10 +100,10 @@ export function drawScoreboard(context, score, bestScore, clock) {
   context.textAlign = 'left';
   context.fillText('CREEK OTTERS', rectX + 460, rectY + 28);
 
-  // Game minute from the single rules.js matchClock instance - right-aligned at x+752
+  // Game minute from the single rules.js matchClock instance - right-aligned at x+810
   context.textAlign = 'right';
   const gameTime = clock ? clock.getGameTime() : '00\'';
-  context.fillText(gameTime, rectX + 752, rectY + 28);
+  context.fillText(gameTime, rectX + 810, rectY + 28);
 }
 
 // Draw clock function - placed in scoreboard area at top-centre
