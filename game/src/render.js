@@ -1,39 +1,28 @@
-// Drawing only: the world's state and the current screen in, pixels out. The 1280x720 playfield
-// is scaled to fit the window and centred, the margin filled with the backdrop colour. Flat
-// rectangles and circles, canvas text for the HUD and the panels. Text that holds a number is
-// rebuilt only when the number changes, so a frame allocates nothing.
-import { FIELD, FONT, LIVES, PALETTE } from './config.js';
-import { KIND_COIN } from './world.js';
+// Meadow Derby — render.js
+// Draws pitch, terraces, players, ball, shadows, effect layer
+// All coordinates in FIELD space (1280×720), scaled to canvas
 
-export const SCREEN_TITLE = 'title';
-export const SCREEN_PLAY = 'play';
-export const SCREEN_PAUSED = 'paused';
-export const SCREEN_OVER = 'over';
+import { FIELD, PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER } from './config.js';
+import { drawStripePattern } from './pitch.js';
+import { drawHUD } from './hud.js';
+import { drawScoreboard } from './hud.js';
+import { drawClock } from './hud.js';
+import { drawHalfTimeBanner } from './hud.js';
+import { drawFullTimeBanner } from './hud.js';
+import { drawGoalBanner } from './hud.js';
+import { drawStaminaBars } from './hud.js';
+import { drawConfetti } from './hud.js';
+import { aiGoalkeeper } from './ai.js';
 
-/** The panel's width; its height grows with its lines: room for the title, the lines and the prompt. */
-const PANEL = { width: 600, top: 134, line: 34, bottom: 70 };
-const LIFE_SIZE = 20;
-const LIFE_GAP = 8;
-
-function cachedLabel(prefix) {
-  let value = -1;
-  let text = '';
-  return function label(next) {
-    if (next !== value) {
-      value = next;
-      text = prefix + next;
-    }
-    return text;
-  };
-}
-
+/**
+ * Creates a renderer for the canvas.
+ * @param {HTMLCanvasElement} canvas - The canvas element
+ * @returns {object} Renderer with draw method
+ */
 export function createRenderer(canvas) {
   const context = canvas.getContext('2d');
   const view = { scale: 1, x: 0, y: 0 };
-  const scoreLabel = cachedLabel('Score ');
-  const levelLabel = cachedLabel('Level ');
-  const finalLabel = cachedLabel('Score ');
-  const bestLabel = cachedLabel('Best ');
+  const fpsLabel = { value: '-', lastTime: 0 };
 
   function resize() {
     const ratio = window.devicePixelRatio || 1;
@@ -46,96 +35,378 @@ export function createRenderer(canvas) {
     view.y = (height - FIELD.height * view.scale) / 2;
   }
 
-  const fonts = new Map();
-  function text(value, x, y, size, color, align) {
-    if (!fonts.has(size)) fonts.set(size, `${size}px ${FONT}`);
-    context.font = fonts.get(size);
-    context.fillStyle = color;
-    context.textAlign = align;
-    context.fillText(value, x, y);
+  // Enhanced drawField with pitch markings and terraces
+  function drawField(state, players, ball) {
+    const context = this.context;
+    const { state: gameState } = state;
+    
+    // Fill sky
+    context.fillStyle = '#87CEEB'; // sky blue
+    context.fillRect(0, 0, FIELD.width, FIELD.height);
+
+    // Draw ground with stripe pattern
+    drawGround(context);
+
+    // Draw centre circle
+    drawCentreCircle(context);
+
+    // Draw halfway line
+    drawHalfwayLine(context);
+
+    // Draw penalty areas
+    drawPenaltyAreas(context);
+
+    // Draw goal areas
+    drawGoalAreas(context);
+
+    // Draw goals
+    drawGoals(context);
+
+    // Draw corner arcs
+    drawCornerArcs(context);
+
+    // Draw terraces and crowd
+    drawTerraces(context);
+
+    // Draw players
+    drawPlayers(context, players);
+
+    // Draw ball
+    drawBall(context, ball);
+
+    // Draw shadows (optional)
+    // drawShadows(context, players, ball);
   }
 
-  function drawField(state) {
-    context.fillStyle = PALETTE.sky;
-    context.fillRect(0, 0, FIELD.width, FIELD.height);
-    context.fillStyle = PALETTE.ground;
+  function drawGround(context) {
+    // Base ground color
+    context.fillStyle = '#228B22'; // forest green
     context.fillRect(0, FIELD.groundY, FIELD.width, FIELD.height - FIELD.groundY);
 
-    const items = state.items;
-    for (let index = 0; index < items.length; index += 1) {
-      const item = items[index];
-      if (!item.active) continue;
-      if (item.kind === KIND_COIN) {
-        context.fillStyle = PALETTE.coin;
-        context.beginPath();
-        context.arc(item.x + item.width / 2, item.y + item.height / 2, item.width / 2, 0, Math.PI * 2);
-        context.fill();
-      } else {
-        context.fillStyle = PALETTE.block;
-        context.fillRect(item.x, item.y, item.width, item.height);
+    // Draw horizontal stripe pattern
+    const stripeHeight = PITCH.stripeHeight;
+    const stripeColors = PITCH.stripeColors;
+    
+    for (let y = FIELD.groundY; y < FIELD.height; y += stripeHeight * 2) {
+      // Two stripes: light then dark
+      const y1 = y;
+      const y2 = y + stripeHeight;
+      
+      if (y2 <= FIELD.height) {
+        context.fillStyle = stripeColors[0]; // light green
+        context.fillRect(0, y1, FIELD.width, stripeHeight);
+        
+        context.fillStyle = stripeColors[1]; // dark green
+        context.fillRect(0, y2, FIELD.width, stripeHeight);
       }
     }
+  }
 
-    const player = state.player;
-    // Blink while invulnerable after a hit: hidden on every other tenth of a second.
-    if (player.invulnerable === 0 || Math.floor(player.invulnerable * 10) % 2 === 1) {
-      context.fillStyle = PALETTE.player;
-      context.fillRect(player.x, player.y, player.width, player.height);
+  function drawCentreCircle(context) {
+    context.beginPath();
+    context.arc(
+      CENTRE_CIRCLE.x,
+      CENTRE_CIRCLE.y,
+      CENTRE_CIRCLE.radius,
+      0,
+      Math.PI * 2
+    );
+    context.strokeStyle = '#FFFFFF';
+    context.lineWidth = LINE_WIDTH;
+    context.stroke();
+  }
+
+  function drawHalfwayLine(context) {
+    context.beginPath();
+    context.moveTo(HALF_LINE.x1, HALF_LINE.y1);
+    context.lineTo(HALF_LINE.x2, HALF_LINE.y2);
+    context.strokeStyle = '#FFFFFF';
+    context.lineWidth = LINE_WIDTH;
+    context.stroke();
+  }
+
+  function drawPenaltyAreas(context) {
+    // Top penalty area
+    drawRectWithCorrection(context, PENALTY_AREA_TOP, '#FFFFFF', LINE_WIDTH);
+    
+    // Bottom penalty area
+    drawRectWithCorrection(context, PENALTY_AREA_BOTTOM, '#FFFFFF', LINE_WIDTH);
+  }
+
+  function drawGoalAreas(context) {
+    // Top goal area
+    drawRectWithCorrection(context, GOAL_AREA_TOP, '#FFFFFF', LINE_WIDTH);
+    
+    // Bottom goal area
+    drawRectWithCorrection(context, GOAL_AREA_BOTTOM, '#FFFFFF', LINE_WIDTH);
+  }
+
+  function drawGoals(context) {
+    // Top goal
+    context.fillStyle = '#FFFFFF';
+    context.fillRect(GOAL_TOP.x, GOAL_TOP.y, GOAL_TOP.width, GOAL_TOP.height);
+    
+    // Bottom goal
+    context.fillStyle = '#FFFFFF';
+    context.fillRect(GOAL_BOTTOM.x, GOAL_BOTTOM.y, GOAL_BOTTOM.width, GOAL_BOTTOM.height);
+  }
+
+  function drawCornerArcs(context) {
+    CORNER_ARCS.forEach(arc => {
+      context.beginPath();
+      const radius = arc.radius;
+      const startAngle = getCornerStartAngle(arc.quadrant);
+      const endAngle = getCornerEndAngle(arc.quadrant);
+      
+      context.arc(arc.x, arc.y, radius, startAngle, endAngle);
+      context.strokeStyle = '#FFFFFF';
+      context.lineWidth = LINE_WIDTH;
+      context.stroke();
+    });
+  }
+
+  function getCornerStartAngle(quadrant) {
+    switch (quadrant) {
+      case 'top-left': return Math.PI;
+      case 'top-right': return Math.PI / 2;
+      case 'bottom-left': return Math.PI * 3 / 2;
+      case 'bottom-right': return 0;
+      default: return 0;
     }
   }
 
-  function drawHud(state) {
-    context.textBaseline = 'top';
-    text(scoreLabel(state.score), 24, 20, 28, PALETTE.text, 'left');
-    text(levelLabel(state.level), FIELD.width / 2, 20, 28, PALETTE.text, 'center');
-    const firstLife = FIELD.width - 24 - LIVES * (LIFE_SIZE + LIFE_GAP) + LIFE_GAP;
-    text('Lives', firstLife - 12, 20, 28, PALETTE.text, 'right');
-    for (let life = 0; life < LIVES; life += 1) {
-      context.fillStyle = life < state.lives ? PALETTE.player : PALETTE.ground;
-      context.fillRect(firstLife + life * (LIFE_SIZE + LIFE_GAP), 24, LIFE_SIZE, LIFE_SIZE);
+  function getCornerEndAngle(quadrant) {
+    switch (quadrant) {
+      case 'top-left': return Math.PI / 2;
+      case 'top-right': return 0;
+      case 'bottom-left': return Math.PI;
+      case 'bottom-right': return Math.PI * 3 / 2;
+      default: return 0;
     }
   }
 
-  function drawPanel(title, lines, prompt) {
-    const height = PANEL.top + lines.length * PANEL.line + PANEL.bottom;
-    const x = (FIELD.width - PANEL.width) / 2;
-    const y = (FIELD.height - height) / 2;
-    context.fillStyle = PALETTE.panel;
-    context.fillRect(x, y, PANEL.width, height);
-    context.textBaseline = 'alphabetic';
-    text(title, FIELD.width / 2, y + 78, 48, PALETTE.text, 'center');
-    for (let index = 0; index < lines.length; index += 1) {
-      text(lines[index], FIELD.width / 2, y + PANEL.top + index * PANEL.line, 22, PALETTE.muted, 'center');
-    }
-    text(prompt, FIELD.width / 2, y + height - 40, 24, PALETTE.coin, 'center');
+  function drawRectWithCorrection(context, rect, color, lineWidth) {
+    context.strokeStyle = color;
+    context.lineWidth = lineWidth;
+    context.beginPath();
+    context.rect(rect.x + lineWidth / 2, rect.y + lineWidth / 2, rect.width - lineWidth, rect.height - lineWidth);
+    context.stroke();
   }
 
-  const TITLE_LINES = ['Dodge the red blocks. Catch the gold coins.', 'Move with ← → or A D.  Pause with P.', ''];
-  const PAUSED_LINES = ['The blocks will wait for you.'];
-  const OVER_LINES = ['', ''];
+  function drawTerraces(context) {
+    // Top terrace
+    context.fillStyle = '#2a2a2a';
+    context.fillRect(TERRACES.top.x, TERRACES.top.y, TERRACES.top.width, TERRACES.top.height);
+    
+    // Bottom terrace
+    context.fillStyle = '#2a2a2a';
+    context.fillRect(TERRACES.bottom.x, TERRACES.bottom.y, TERRACES.bottom.width, TERRACES.bottom.height);
+    
+    // Left terrace
+    context.fillStyle = '#2a2a2a';
+    context.fillRect(TERRACES.left.x, TERRACES.left.y, TERRACES.left.width, TERRACES.left.height);
+    
+    // Right terrace
+    context.fillStyle = '#2a2a2a';
+    context.fillRect(TERRACES.right.x, TERRACES.right.y, TERRACES.right.width, TERRACES.right.height);
+  }
 
-  /** Paint one frame: the field, then the HUD or a panel for the screen the game is on. */
+  function drawPlayers(context, players) {
+    players.forEach(player => {
+      const { x, y, team, isGoalkeeper } = player;
+      
+      if (isGoalkeeper) {
+        drawGoalkeeper(context, player);
+      } else {
+        drawOutfieldPlayer(context, player);
+      }
+    });
+  }
+
+  function drawGoalkeeper(context, player) {
+    const kit = player.team === 'FOXES' ? TEAM_FOXES_KIT : TEAM_OTTERS_KIT;
+    
+    context.fillStyle = kit.primary;
+    context.beginPath();
+    context.arc(player.x + PLAYER.radius, player.y + PLAYER.radius, PLAYER.radius, 0, Math.PI * 2);
+    context.fill();
+    
+    // Keeper gloves - white with team trim
+    context.fillStyle = '#FFFFFF';
+    context.beginPath();
+    context.arc(player.x + PLAYER.radius - 6, player.y + PLAYER.radius - 4, 6, 0, Math.PI * 2);
+    context.fill();
+    context.beginPath();
+    context.arc(player.x + PLAYER.radius + 6, player.y + PLAYER.radius - 4, 6, 0, Math.PI * 2);
+    context.fill();
+    
+    // Add simple detail: keeper facing direction
+    context.strokeStyle = kit.trim;
+    context.lineWidth = 2;
+    context.beginPath();
+    context.moveTo(player.x + PLAYER.radius, player.y + PLAYER.radius);
+    context.lineTo(player.x + PLAYER.radius + 10, player.y + PLAYER.radius);
+    context.stroke();
+  }
+
+  function drawOutfieldPlayer(context, player) {
+    const kit = player.team === 'FOXES' ? FOXES_KIT : OTTERS_KIT;
+    
+    context.fillStyle = kit.primary;
+    context.beginPath();
+    context.arc(player.x + PLAYER.radius, player.y + PLAYER.radius, PLAYER.radius, 0, Math.PI * 2);
+    context.fill();
+    
+    // Number on back (simple)
+    context.fillStyle = '#FFFFFF';
+    context.font = 'bold 16px system-ui';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(player.id, player.x + PLAYER.radius, player.y + PLAYER.radius);
+    
+    // Team trim accent - small lines
+    context.strokeStyle = kit.trim;
+    context.lineWidth = 3;
+    context.beginPath();
+    context.moveTo(player.x, player.y + PLAYER.radius);
+    context.lineTo(player.x + PLAYER.radius * 2, player.y + PLAYER.radius);
+    context.stroke();
+  }
+
+  function drawBall(context, ball) {
+    if (!ball || !ball.x) return;
+    
+    context.fillStyle = '#FFFFFF'; // white ball
+    context.beginPath();
+    context.arc(ball.x, ball.y, BALL.radius, 0, Math.PI * 2);
+    context.fill();
+    
+    // Ball shadow (simple)
+    context.fillStyle = 'rgba(0, 0, 0, 0.3)';
+    context.beginPath();
+    context.arc(ball.x + 2, ball.y + 2, BALL.radius * 0.6, 0, Math.PI * 2);
+    context.fill();
+  }
+
+  // Draw match state HUD (clock, score, etc.)
+  function drawMatchState(context, clock, showHalfTime, showFullTime) {
+    drawClock(context, clock);
+    
+    drawScoreboard(context, matchClock.score, 0);
+    
+    if (showHalfTime) {
+      drawHalfTimeBanner(context);
+    }
+    
+    if (showFullTime) {
+      drawFullTimeBanner(context, matchClock.score);
+    }
+    
+    // Draw goal banner if recently scored
+    if (matchClock.goalTimeSinceLast < 2 && clock.isInProgress()) {
+      drawGoalBanner(context);
+    }
+  }
+
+  // Main draw function
   function draw(state, screen, best) {
-    context.setTransform(1, 0, 0, 1, 0, 0);
-    context.fillStyle = PALETTE.backdrop;
-    context.fillRect(0, 0, canvas.width, canvas.height);
+    const { worldState, players, ball } = state;
+    
+    resize();
+    
+    // Set up transform
     context.setTransform(view.scale, 0, 0, view.scale, view.x, view.y);
-    drawField(state);
-    if (screen === SCREEN_TITLE) {
-      TITLE_LINES[2] = bestLabel(best);
-      drawPanel('Block Dodger', TITLE_LINES, 'Press Space or click to start');
+    
+    // Clear
+    context.fillStyle = '#87CEEB';
+    context.fillRect(0, 0, FIELD.width, FIELD.height);
+    
+    // Determine what to draw based on screen state
+    if (screen === 'title') {
+      drawTitleScreen(context);
+    } else if (screen === 'play' || screen === 'paused') {
+      drawField(state.worldState, players, ball);
+      
+      // Draw HUD on top
+      drawMatchState(context, state.clock, screen === 'paused' ? true : false, false);
+    } else if (screen === 'over') {
+      drawField(state.worldState, players, ball);
+      
+      // Draw full-time banner
+      drawFullTimeBanner(context, matchClock.score);
+      
+      // Draw final score
+      drawFinalScore(context, matchClock.score);
+    }
+    
+    // Draw FPS counter (debug)
+    drawFPS(context);
+  }
+
+  function drawTitleScreen(context) {
+    context.fillStyle = '#2a2a2a';
+    context.fillRect(0, 0, FIELD.width, FIELD.height);
+    
+    context.fillStyle = '#FFFFFF';
+    context.font = '48px system-ui, -apple-system, "Segoe UI", sans-serif';
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText('MEADOW DERBY', FIELD.width / 2, FIELD.height / 2 - 80);
+    
+    context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
+    context.fillText('Noonday Five-a-Side Soccer', FIELD.width / 2, FIELD.height / 2);
+    
+    context.fillStyle = '#FFFF00';
+    context.fillText('Press Space to Start', FIELD.width / 2, FIELD.height / 2 + 50);
+    
+    context.fillStyle = '#FFFFFF';
+    context.fillText('Controls:', FIELD.width / 2, FIELD.height / 2 + 90);
+    context.fillText('WASD / Arrow Keys: Move', FIELD.width / 2, FIELD.height / 2 + 110);
+    context.fillText('Mouse: Aim', FIELD.width / 2, FIELD.height / 2 + 130);
+    context.fillText('Left Click: Pass/Shot', FIELD.width / 2, FIELD.height / 2 + 150);
+    context.fillText('Shift: Sprint', FIELD.width / 2, FIELD.height / 2 + 170);
+    context.fillText('Right Click: Slide Tackle', FIELD.width / 2, FIELD.height / 2 + 190);
+    context.fillText('M: Mute Sound', FIELD.width / 2, FIELD.height / 2 + 210);
+  }
+
+  function drawFinalScore(context, score) {
+    context.fillStyle = 'rgba(255, 255, 0, 0.8)';
+    const width = 400;
+    const height = 60;
+    context.fillRect((FIELD.width - width) / 2, FIELD.groundY + 40, width, height);
+    
+    context.fillStyle = '#000000';
+    context.font = '36px system-ui, -apple-system, "Segoe UI", sans-serif';
+    context.textAlign = 'center';
+    context.fillText(`Final Score`, FIELD.width / 2, FIELD.groundY + 55);
+    
+    context.font = '48px system-ui, -apple-system, "Segoe UI", sans-serif';
+    context.fillText(`${score.FOXES} - ${score.OTTERS}`, FIELD.width / 2, FIELD.groundY + 80);
+  }
+
+  function drawFPS(context) {
+    const now = performance.now();
+    if (fpsLabel.lastTime === 0) {
+      fpsLabel.lastTime = now;
+      fpsLabel.value = '0';
       return;
     }
-    drawHud(state);
-    if (screen === SCREEN_PAUSED) drawPanel('Paused', PAUSED_LINES, 'Press P to resume');
-    else if (screen === SCREEN_OVER) {
-      OVER_LINES[0] = finalLabel(state.score);
-      OVER_LINES[1] = bestLabel(best);
-      drawPanel('Game over', OVER_LINES, 'Press Space or click to play again');
+    
+    const diff = now - fpsLabel.lastTime;
+    if (diff > 1000) {
+      const fps = Math.round(1000 / diff);
+      fpsLabel.value = fps.toString();
+      fpsLabel.lastTime = now;
     }
+    
+    context.fillStyle = '#8b93a3';
+    context.font = '14px system-ui';
+    context.textAlign = 'left';
+    context.fillText(`FPS: ${fpsLabel.value}`, FPS_COUNTER.x, FPS_COUNTER.y);
   }
 
   resize();
   window.addEventListener('resize', resize);
+  
   return { draw };
 }

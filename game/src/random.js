@@ -1,12 +1,39 @@
-// A small seeded random number generator (mulberry32): the same seed gives the same game,
-// which is what makes the screenshot scenes repeatable.
+// Meadow Derby — random.js
+// Seeded PRNG (xor126) for deterministic game states with ?seed=N
 
+// 64-bit state stored as two 32-bit words
 export function createRandom(seed) {
-  let a = seed | 0;
+  // Initialize state from seed; odd seed ensures non-zero state
+  let x = seed | 0;
+  let y = (seed * 0x5DEECE66D + 0xB) | 0;
+
   return function random() {
-    a = (a + 0x6d2b79f5) | 0;
-    let t = Math.imul(a ^ (a >>> 15), 1 | a);
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    // Xorshift64+ algorithm
+    const e = x;
+    x = y;
+    y = y ^ (y >>> 13);
+    y = y ^ (y >>> 17);
+    y = y ^ (e >>> 5);
+
+    // Return double-precision float in [0, 1)
+    const combined = (x + y) | 0;
+    return (combined >>> 0) / 4294967296;
   };
+}
+
+// Fast deterministic integer in range [min, max]
+export function integerInRange(random, min, max) {
+  return Math.floor(random() * (max - min + 1)) + min;
+}
+
+// Choose one from array by weighted random
+export function weightedChoice(random, choices) {
+  const total = choices.reduce((sum, c) => sum + c.weight, 0);
+  const rand = random() * total;
+  let running = 0;
+  for (const c of choices) {
+    running += c.weight;
+    if (rand < running) return c.value;
+  }
+  return choices[choices.length - 1].value;
 }

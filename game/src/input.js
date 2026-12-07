@@ -1,53 +1,186 @@
-// Keyboard and pointer input. Held keys give a steering direction; one-shot presses (start or
-// restart, pause) are queued as bit flags and taken once by the loop, so a press between two
-// frames is never lost and never counted twice.
+// Meadow Derby — input.js
+// Keyboard + mouse state, control switching, action flags
 
-export const ACTION_CONFIRM = 1;
-export const ACTION_PAUSE = 2;
+import { FIELD } from './config.js';
 
-const LEFT = new Set(['ArrowLeft', 'KeyA']);
-const RIGHT = new Set(['ArrowRight', 'KeyD']);
-const CONFIRM = new Set(['Space', 'Enter']);
-const PAUSE = new Set(['KeyP', 'Escape']);
+// Key code sets
+const LEFT_KEYS = new Set(['ArrowLeft', 'KeyA']);
+const RIGHT_KEYS = new Set(['ArrowRight', 'KeyD']);
+const SPRINT_KEYS = new Set(['ShiftLeft', 'ShiftRight', 'KeyW', 'ArrowUp']);
+const ACTION_KEYS = new Set(['Space', 'Enter']);
+const PAUSE_KEYS = new Set(['KeyP', 'Escape']);
+const SLIDE_KEYS = new Set(['MouseRight']); // handled separately
 
-export function createInput(target) {
-  let left = false;
-  let right = false;
-  let actions = 0;
+// Mouse state
+let mouseX = FIELD.width / 2;
+let mouseY = FIELD.groundY / 2;
+let mouseLeftPressed = false;
+let mouseLeftReleased = false;
+let mouseRightPressed = false;
 
-  window.addEventListener('keydown', (event) => {
-    if (LEFT.has(event.code)) left = true;
-    else if (RIGHT.has(event.code)) right = true;
-    else if (CONFIRM.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_CONFIRM;
-    } else if (PAUSE.has(event.code)) {
-      if (!event.repeat) actions |= ACTION_PAUSE;
-    } else return;
-    event.preventDefault();
+// Player control state
+let leftPressed = false;
+let rightPressed = false;
+let spacePressed = false;
+let shiftPressed = false;
+let lastSwitchTime = 0;
+const switchCooldown = 0.3; // 300ms between control switches
+
+export const ACTION = {
+  NONE: 0,
+  MOVE_LEFT: 1 << 0,
+  MOVE_RIGHT: 1 << 1,
+  SPRINT: 1 << 2,
+  PASS: 1 << 3,
+  SHOOT: 1 << 4,
+  SLIDE: 1 << 5,
+  PAUSE: 1 << 6,
+};
+
+export function createInput(canvas) {
+  // Reset state
+  leftPressed = false;
+  rightPressed = false;
+  spacePressed = false;
+  shiftPressed = false;
+  mouseLeftPressed = false;
+  mouseLeftReleased = false;
+  mouseRightPressed = false;
+
+  // Keyboard listeners
+  canvas.addEventListener('keydown', (event) => {
+    if (LEFT_KEYS.has(event.code)) {
+      leftPressed = true;
+      event.preventDefault();
+    } else if (RIGHT_KEYS.has(event.code)) {
+      rightPressed = true;
+      event.preventDefault();
+    } else if (SPRINT_KEYS.has(event.code)) {
+      shiftPressed = true;
+      event.preventDefault();
+    } else if (ACTION_KEYS.has(event.code)) {
+      if (event.code === 'Space') spacePressed = true;
+      else if (event.code === 'Enter') spacePressed = true;
+      event.preventDefault();
+    } else if (PAUSE_KEYS.has(event.code)) {
+      // Pause handled separately
+    }
   });
-  window.addEventListener('keyup', (event) => {
-    if (LEFT.has(event.code)) left = false;
-    else if (RIGHT.has(event.code)) right = false;
+
+  canvas.addEventListener('keyup', (event) => {
+    if (LEFT_KEYS.has(event.code)) {
+      leftPressed = false;
+    } else if (RIGHT_KEYS.has(event.code)) {
+      rightPressed = false;
+    } else if (SPRINT_KEYS.has(event.code)) {
+      shiftPressed = false;
+    } else if (ACTION_KEYS.has(event.code)) {
+      if (event.code === 'Space') spacePressed = false;
+      else if (event.code === 'Enter') spacePressed = false;
+    }
   });
-  // A key released while the tab is hidden never sends keyup: let go of everything on blur.
-  window.addEventListener('blur', () => {
-    left = false;
-    right = false;
+
+  // Mouse movement - aim direction
+  canvas.addEventListener('mousemove', (event) => {
+    const rect = canvas.getBoundingClientRect();
+    mouseX = Math.max(0, Math.min(FIELD.width, event.clientX - rect.left));
+    mouseY = Math.max(0, Math.min(FIELD.groundY + 100, event.clientY - rect.top));
   });
-  target.addEventListener('pointerdown', () => {
-    actions |= ACTION_CONFIRM;
+
+  // Mouse left click - ground pass or shoot release
+  canvas.addEventListener('mousedown', (event) => {
+    if (event.button === 0) {
+      mouseLeftPressed = true;
+      // If shooting is charged, release it
+      // Otherwise start charging
+    }
   });
+
+  canvas.addEventListener('mouseup', (event) => {
+    if (event.button === 0) {
+      mouseLeftReleased = true;
+    }
+  });
+
+  // Mouse right click - slide tackle
+  canvas.addEventListener('contextmenu', (event) => {
+    event.preventDefault(); // Prevent default right-click menu
+    mouseRightPressed = true;
+  });
+
+  canvas.addEventListener('mouseleave', () => {
+    mouseLeftPressed = false;
+    mouseRightPressed = false;
+  });
+
+  // M key - mute toggle (handled in audio)
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'm' || event.key === 'M') {
+      // Toggle mute - handled elsewhere
+    }
+  });
+
+  // Take queued actions once per frame
+  function takeActions() {
+    const actions = {
+      moveLeft: leftPressed || rightPressed ? leftPressed ? 1 : 0 : 0,
+      moveRight: leftPressed || rightPressed ? rightPressed ? 1 : 0 : 0,
+      sprint: shiftPressed,
+      pass: spacePressed,
+      shoot: mouseLeftPressed && !shiftPressed,
+      slide: mouseRightPressed,
+      pause: false, // will be set by caller
+    };
+
+    // Reset pressed flags after taking
+    spacePressed = false;
+    mouseLeftPressed = false;
+    mouseRightPressed = false;
+
+    return actions;
+  }
+
+  // Switch control to nearest teammate
+  function switchControl(teammates, currentPlayer, ball) {
+    const now = performance.now() / 1000;
+    if (now - lastSwitchTime < switchCooldown) {
+      return currentPlayer;
+    }
+
+    // Find nearest teammate to ball
+    let nearest = null;
+    let minDist = Infinity;
+
+    for (const tm of teammates) {
+      if (tm.id === currentPlayer.id) continue;
+      const dx = tm.x - ball.x;
+      const dy = tm.y - ball.y;
+      const dist = dx * dx + dy * dy;
+      if (dist < minDist) {
+        minDist = dist;
+        nearest = tm;
+      }
+    }
+
+    lastSwitchTime = now;
+    return nearest || currentPlayer;
+  }
 
   return {
-    /** -1 for left, 1 for right, 0 for neither or both. */
-    direction() {
-      return (right ? 1 : 0) - (left ? 1 : 0);
-    },
-    /** The one-shot presses since the last call, as ACTION_* flags. */
-    takeActions() {
-      const taken = actions;
-      actions = 0;
-      return taken;
+    takeActions,
+    switchControl,
+    getMousePosition: () => ({ x: mouseX, y: mouseY }),
+    getSprintState: () => shiftPressed,
+    getPassState: () => spacePressed,
+    getSlideState: () => mouseRightPressed,
+    reset: () => {
+      leftPressed = false;
+      rightPressed = false;
+      spacePressed = false;
+      shiftPressed = false;
+      mouseLeftPressed = false;
+      mouseLeftReleased = false;
+      mouseRightPressed = false;
     },
   };
 }

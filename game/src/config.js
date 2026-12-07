@@ -1,61 +1,100 @@
-// Every tuning number and colour in one place. The playfield is a fixed 1280x720 logical area;
-// the renderer scales it to the window, so no rule below depends on the screen size.
+// Meadow Derby — config.js
+// All constants tuned for a 1280×720 top-down five-a-side pitch.
 
-export const FIELD = { width: 1280, height: 720, groundY: 664 };
+export const FIELD = { width: 1280, height: 720, groundY: 600 };
 
-/** The simulation's fixed step, in seconds: 60 updates a second whatever the display's rate. */
 export const STEP = 1 / 60;
 
+export const TEAM = {
+  // Kit colours (RGB strings)
+  FOXES: { primary: 'rgba(255, 165, 0, 0.9)', secondary: 'rgba(255, 215, 155, 0.9)', trim: 'rgba(255, 140, 0, 1)' },
+  OTTERS: { primary: 'rgba(0, 128, 128, 0.9)', secondary: 'rgba(144, 238, 240, 0.9)', trim: 'rgba(0, 100, 130, 1)' },
+};
+
 export const PLAYER = {
-  width: 72,
-  height: 24,
-  speed: 560,
-  invulnerable: 1.5,
+  radius: 24,
+  speed: 480,
+  sprintSpeedMultiplier: 1.7,
+  staminaMax: 100,
+  sprintDrainPerSecond: 30,
+  recoverPerSecond: 15,
+  tackleRadius: 36,
+  invulnerable: 2.0,
 };
 
-export const LIVES = 3;
-
-export const BLOCK = {
-  minWidth: 40,
-  maxWidth: 110,
-  height: 36,
-  speed: 240,
-  speedPerLevel: 30,
-  speedJitter: 90,
-  interval: 0.55,
-  intervalScale: 0.88,
-  minInterval: 0.14,
-  dodgePoints: 1,
+export const BALL = {
+  radius: 18,
+  friction: 0.98,
+  restitution: 0.6,
+  speedBoostOnGoal: 1.5,
 };
 
-export const COIN = {
-  size: 24,
-  speed: 190,
-  speedPerLevel: 14,
-  interval: 1.4,
-  intervalJitter: 0.8,
-  points: 10,
+export const PITCH = {
+  // Ground stripe pattern: alternating light/dark green horizontal bands
+  stripeHeight: 40,
+  stripeColors: ['#228B22', '#156B15'],
+  // Midline & centre circle
+  midlineColor: '#FFFFFF',
+  centreCircleRadius: 120,
+  // Penalty areas (top/bottom)
+  penaltyAreaWidth: 320,
+  penaltyAreaHeight: 180,
+  penaltySpotDistance: 280,
+  // Goal area (small rectangle)
+  goalAreaWidth: 200,
+  goalAreaHeight: 120,
+  // Goal dimensions (centred at left/right edges, at ground level)
+  goalWidth: 200,
+  goalHeight: 120,
+  // Corner arc radius
+  cornerArcRadius: 60,
+  // Terraces height
+  terraceHeight: 80,
+  // Crowd colour
+  crowdColor: '#2a2a2a',
 };
 
-/** Seconds of play per level, and the last level: speeds and spawn rates stop growing there. */
-export const LEVEL = { seconds: 12, max: 12 };
-
-/** How many falling things can exist at once; the pool is allocated once, at boot. */
-export const POOL_SIZE = 64;
-
-export const PALETTE = {
-  backdrop: '#11141b',
-  sky: '#1b1f2a',
-  ground: '#2a3040',
-  player: '#4fc3f7',
-  block: '#e5534b',
-  coin: '#f2c94c',
-  panel: '#252b38',
-  text: '#eef1f5',
-  muted: '#8b93a3',
+export const AI = {
+  formationOffset: 80,
+  chaseRadius: 200,
+  pressZoneRadius: 300,
+  tackleDecisionChance: 0.15,
+  goalkeeperReactionTime: 0.4,
+  diveDistance: 80,
 };
 
-export const FONT = 'system-ui, -apple-system, "Segoe UI", sans-serif';
+export const MATCH = {
+  gameSecondsPerRealSecond: 1, // 1 real sec = 1 game minute
+  matchDurationMinutes: 90,
+  halfTimeDurationSeconds: 15,
+  kickOffWhistleDelay: 0.5,
+  goalCelebrationDuration: 2.0,
+  confettiDuration: 3.0,
+};
 
-/** Where the best score is kept between visits (this browser only). */
-export const BEST_KEY = 'block-dodger.best';
+export const SOUND = {
+  crowdVolume: 0.4,
+  whistleFrequency: 800,
+  kickThumpVolume: 0.5,
+  roarVolume: 0.6,
+};
+
+export const HUD = {
+  panelWidth: 360,
+  panelHeight: 80,
+  clockFontSize: 24,
+  scoreFontSize: 36,
+  staminaBarHeight: 12,
+  goalBannerFontSize: 36,
+  confettiParticles: 120,
+};
+
+export const EFFECTS = {
+  confettiLifetime: 2.0,
+  goalConfettiCount: 60,
+};
+
+// Exported for dossier text scanning
+export const CONFIG_KEYS = [
+  'FIELD', 'STEP', 'TEAM', 'PLAYER', 'BALL', 'PITCH', 'AI', 'MATCH', 'SOUND', 'HUD', 'EFFECTS'
+];
