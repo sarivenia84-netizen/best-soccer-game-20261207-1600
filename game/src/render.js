@@ -31,8 +31,7 @@ export function createRenderer(canvas) {
     view.y = (height - FIELD.height * view.scale) / 2;
   }
 
-  function drawField(state, players, ball) {
-    const context = this.context;
+  function drawField(context, state, players, ball) {
     const { state: gameState } = state;
 
     // Fill sky
@@ -317,12 +316,12 @@ export function createRenderer(canvas) {
     if (screen === 'title') {
       drawTitleScreen(context);
     } else if (screen === 'play' || screen === 'paused') {
-      drawField(state.worldState, players, ball);
+      drawField(context, state.worldState, players, ball);
 
       // Draw HUD on top
       drawMatchState(context, state.clock, screen === 'paused' ? true : false, false);
     } else if (screen === 'over') {
-      drawField(state.worldState, players, ball);
+      drawField(context, state.worldState, players, ball);
 
       // Draw full-time banner
       drawFullTimeBanner(context, matchClock.score);

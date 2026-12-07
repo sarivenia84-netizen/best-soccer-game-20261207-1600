@@ -59,12 +59,7 @@ function init() {
 
   // Create players - 5 per team (including goalkeepers conceptually handled in world)
   // World.createWorld already sets up players, but we reference them here
-  players = world.state; // this is actually the state object, need to rethink
-
-  // Actually, world.createWorld returns { state, step }. The players are in the state.
-  // Let's re-extract players from the world properly.
-  // The world internally manages players, but main.js needs a reference.
-  // We'll get them from world's internal state.
+  players = world.players; // players array from createWorld return
 
   // Initialize renderer
   renderer = createRenderer(canvas);

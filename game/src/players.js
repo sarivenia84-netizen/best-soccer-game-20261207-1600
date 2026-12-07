@@ -31,3 +31,25 @@ function getKitColor(team, colorType) {
 export function getPlayerKit(team, colorType) {
   return getKitColor(team, colorType);
 }
+
+// Player creation function exported for use by world.js
+export function createPlayer(id, team, position) {
+  const isGoalkeeper = id === 0;
+  return {
+    id,
+    team,
+    isGoalkeeper,
+    x: position ? position.x : 0,
+    y: position ? position.y : 0,
+    vx: 0,
+    vy: 0,
+    stamina: 100,
+    isSprinting: false,
+    possession: false,
+    // Keeper-specific defaults
+    ...(isGoalkeeper && {
+      x: team === 'FOXES' ? FIELD.width - 80 : 80,
+      y: FIELD.groundY / 2,
+    }),
+  };
+}

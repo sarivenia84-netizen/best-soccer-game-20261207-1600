@@ -369,6 +369,7 @@ export function createWorld(random) {
       kickoffTeam,
       events
     },
+    players,
     step
   };
 }
