@@ -373,6 +373,7 @@ export function createWorld(random) {
       events
     },
     players,
-    step
+    step,
+    reset
   };
 }

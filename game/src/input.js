@@ -173,6 +173,15 @@ export function createInput(canvas) {
     getSprintState: () => shiftPressed,
     getPassState: () => spacePressed,
     getSlideState: () => mouseRightPressed,
+    direction: () => {
+      const actions = takeActions();
+      // Derive direction from moveLeft/moveRight flags:
+      // right pressed only -> +1, left pressed only -> -1, neither -> 0
+      // If both pressed, right takes precedence (or could be 0)
+      if (actions.moveRight && !actions.moveLeft) return 1;
+      if (actions.moveLeft && !actions.moveRight) return -1;
+      return 0;
+    },
     reset: () => {
       leftPressed = false;
       rightPressed = false;
