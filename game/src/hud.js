@@ -74,67 +74,36 @@ function drawConfetti(context) {
 // Draw single clean scoreboard bar at top-centre
 // Format: "MEADOW FOXES  2 - 1  CREEK OTTERS   •   63'"
 export function drawScoreboard(context, score, bestScore, clock) {
-  const { panelWidth, panelHeight, scoreFontSize, clockFontSize } = HUD;
+  const { scoreFontSize, clockFontSize } = HUD;
 
-  // Draw single dark rounded rectangle background
-  // Approximated with fillRect - text will be inside
+  // Draw dark rounded rectangle background
+  // x = FIELD.width/2 - 320, y = 8, w = 640, h = 44
+  const rectX = FIELD.width / 2 - 320;
+  const rectY = 8;
+  const rectW = 640;
+  const rectH = 44;
   context.fillStyle = '#2a2a2a';
-  const barHeight = 40;
-  const barWidth = FIELD.width - 80; // full width with margins
-  const barX = 40;
-  const barY = 20;
-  context.fillRect(barX, barY, barWidth, barHeight);
+  context.fillRect(rectX, rectY, rectW, rectH);
 
   context.fillStyle = '#ffffff';
-  context.textAlign = 'center';
+  
+  // "MEADOW FOXES" - right-aligned at x+270 within the rect
+  context.textAlign = 'right';
   context.font = `${scoreFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  context.fillText('MEADOW FOXES', rectX + 270, rectY + 28);
 
-  // Build the scoreboard text: "MEADOW FOXES  2 - 1  CREEK OTTERS   •   63'"
-  const team1Name = 'MEADOW FOXES';
-  const team2Name = 'CREEK OTTERS';
+  // Score "FOXES - OTTERS" - centered at x+320 within the rect
+  context.textAlign = 'center';
+  context.fillText(`${score.FOXES} - ${score.OTTERS}`, rectX + 320, rectY + 28);
 
-  // Clock text from the match clock
+  // "CREEK OTTERS" - left-aligned at x+370 within the rect
+  context.textAlign = 'left';
+  context.fillText('CREEK OTTERS', rectX + 370, rectY + 28);
+
+  // Game minute from the single rules.js matchClock instance - right-aligned at x+632
+  context.textAlign = 'right';
   const gameTime = clock ? clock.getGameTime() : '00\'';
-
-  // Single line with all elements spaced evenly
-  // Calculate total text width and position each element
-  const elementWidths = {
-    meadowFoxes: context.measureText(team1Name).width,
-    gap1: 40,
-    teamScore1: context.measureText(score.FOXES).width,
-    dash: 10,
-    teamScore2: context.measureText(score.OTTERS).width,
-    gap2: 20,
-    clockSymbol: context.measureText("'").width,
-    minutes: context.measureText(gameTime).width,
-  };
-
-  // Total width of all elements
-  const totalWidth = Object.values(elementWidths).reduce((a, b) => a + b, 0);
-  let x = barX + barWidth / 2 - totalWidth / 2;
-
-  // "MEADOW FOXES"
-  context.fillText(team1Name, x, barY + 28);
-  x += elementWidths.meadowFoxes + elementWidths.gap1;
-
-  // score
-  context.fillText(`${score.FOXES}`, x, barY + 28);
-  x += elementWidths.teamScore1 + elementWidths.dash;
-
-  // " - "
-  context.fillText(' - ', x, barY + 28);
-  x += elementWidths.dash;
-
-  // "CREEK OTTERS"
-  context.fillText(team2Name, x, barY + 28);
-  x += elementWidths.teamScore2 + elementWidths.gap2;
-
-  // "•"
-  context.fillText('•', x, barY + 28);
-  x += elementWidths.clockSymbol;
-
-  // clock "63'"
-  context.fillText(gameTime, x, barY + 28);
+  context.fillText(gameTime, rectX + 632, rectY + 28);
 }
 
 // Draw clock function - placed in scoreboard area at top-centre
@@ -165,35 +134,39 @@ export function drawHalfTimeBanner(context) {
   context.fillText('HALF TIME', FIELD.width / 2, FIELD.groundY + 50);
 }
 
-// Draw full-time banner with clean layout
+// Draw full-time banner with clean single-box layout
+// ONE box centred: w 520, h 150, centred at FIELD.width/2, y = FIELD.height - 170
+// Rows at fixed dy offsets: 0: "FULL TIME"; 35: "Meadow Foxes 3 - 2 Creek Otters"; 75: winner line; 115: "Press R for rematch"
 export function drawFullTimeBanner(context, score) {
-  const bannerHeight = 60;
-  const lineHeight = 24;
-  const margin = 20;
-  const width = FIELD.width;
+  const bannerWidth = 520;
+  const bannerHeight = 150;
+  const centreX = FIELD.width / 2;
+  const bannerY = FIELD.height - 170;
 
   const winner = score.FOXES > score.OTTERS ? 'Meadow Foxes win' : score.OTTERS > score.FOXES ? 'Creek Otters win' : 'Draw';
 
-  // FULL TIME banner centred above the final score line
+  // Single dark centred banner box
   context.fillStyle = 'rgba(255, 255, 0, 0.9)';
-  context.fillRect(0, FIELD.groundY + margin, width, bannerHeight);
+  context.fillRect(centreX - bannerWidth / 2, bannerY, bannerWidth, bannerHeight);
 
   context.fillStyle = '#000000';
   context.font = '32px system-ui, -apple-system, "Segoe UI", sans-serif';
   context.textAlign = 'center';
-  context.fillText(`FULL TIME`, FIELD.width / 2, FIELD.groundY + margin + 32);
 
-  // Final score line below the banner
+  // "FULL TIME" at dy 0
+  context.fillText('FULL TIME', centreX, bannerY + 32);
+
+  // "Meadow Foxes 3 - 2 Creek Otters" at dy 35
   context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText(`Final: ${score.FOXES} - ${score.OTTERS}`, FIELD.width / 2, FIELD.groundY + margin + bannerHeight + lineHeight);
+  context.fillText(`${score.FOXES > score.OTTERS ? 'Meadow Foxes' : score.OTTERS > score.FOXES ? 'Creek Otters' : 'Creek Otters'} ${score.FOXES} - ${score.OTTERS}`, centreX, bannerY + 35 + 24);
 
-  // Winner name below the score
+  // Winner line at dy 75
   context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText(winner, FIELD.width / 2, FIELD.groundY + margin + bannerHeight + lineHeight * 2);
+  context.fillText(winner, centreX, bannerY + 75);
 
-  // "Press R for rematch" at the bottom
+  // "Press R for rematch" at dy 115
   context.font = '18px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText('Press R for rematch', FIELD.width / 2, FIELD.height - margin);
+  context.fillText('Press R for rematch', centreX, bannerY + 115);
 }
 
 // Draw GOAL banner

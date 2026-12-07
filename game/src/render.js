@@ -326,11 +326,8 @@ export function createRenderer(canvas) {
     } else if (screen === 'over') {
       drawField(context, worldState, players, ball);
 
-      // Draw full-time banner
+      // Draw full-time banner (single box, no overlapping elements)
       drawFullTimeBanner(context, clock ? clock.score : matchClock.score);
-
-      // Draw final score
-      drawFinalScore(context, clock ? clock.score : matchClock.score);
     }
 
     // Draw FPS counter (debug)
