@@ -2,7 +2,7 @@
 // Match world: two teams of 5, ball, possession, state machine
 // step(dt, direction, sprintFlag) returns events bitmask
 
-import { FIELD, STEP } from './config.js';
+import { FIELD, STEP, BALL, PLAYER } from './config.js';
 import { createPlayer } from './players.js';
 import { createBall } from './ball.js';
 import { PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM } from './pitch.js';
@@ -24,6 +24,9 @@ export const WORLD_STATE = {
   HALF_TIME: 'half_time',
   FULL_TIME: 'full_time'
 };
+
+// Events accessible via world.events
+let events_ = EVENT.NONE;
 
 export function createWorld(random) {
   // Create 10 outfield players (5 per team) + 2 goalkeepers

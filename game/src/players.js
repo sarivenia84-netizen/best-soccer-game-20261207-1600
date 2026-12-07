@@ -1,7 +1,7 @@
 // Meadow Derby — players.js
 // Player entities, AI roles, and team definitions
 
-import { PLAYER, TEAM } from './config.js';
+import { PLAYER, TEAM, FIELD } from './config.js';
 
 // Player role types
 const PlayerRole = {

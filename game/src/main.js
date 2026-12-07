@@ -6,7 +6,7 @@ import { FIELD, STEP, PLAYER } from './config.js';
 import { createRandom } from './random.js';
 import { createWorld } from './world.js';
 import { createInput } from './input.js';
-import { SCREEN_TITLE, SCREEN_PLAY, SCREEN_HALF_TIME, SCREEN_FULL_TIME, createRenderer } from './render.js';
+import { SCREEN_TITLE, SCREEN_PLAY, SCREEN_HALF_TIME, SCREEN_FULL_TIME, SCREEN_PAUSED, createRenderer } from './render.js';
 import { stageShot } from './shots.js';
 import { MatchClock } from './rules.js';
 import { aiTeammate, aiOpponent, aiGoalkeeper } from './ai.js';

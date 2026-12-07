@@ -9,7 +9,28 @@ export const TEAM = {
   // Kit colours (RGB strings)
   FOXES: { primary: 'rgba(255, 165, 0, 0.9)', secondary: 'rgba(255, 215, 155, 0.9)', trim: 'rgba(255, 140, 0, 1)' },
   OTTERS: { primary: 'rgba(0, 128, 128, 0.9)', secondary: 'rgba(144, 238, 240, 0.9)', trim: 'rgba(0, 100, 130, 1)' },
+  // Full kit objects for render.js
+  FOXES_KIT: { primary: 'rgba(255, 165, 0, 0.9)', secondary: 'rgba(255, 215, 155, 0.9)', trim: 'rgba(255, 140, 0, 1)' },
+  OTTERS_KIT: { primary: 'rgba(0, 128, 128, 0.9)', secondary: 'rgba(144, 238, 240, 0.9)', trim: 'rgba(0, 100, 130, 1)' },
 };
+
+// Alias names for backward compatibility
+export const TEAM_FOXES_KIT = TEAM.FOXES_KIT;
+export const TEAM_OTTERS_KIT = TEAM.OTTERS_KIT;
+
+// Export helper for getting kit color by team and color type
+function getKitColor(team, colorType) {
+  const kit = team === 'FOXES' ? TEAM.FOXES : TEAM.OTTERS;
+  if (colorType === 'primary') return kit.primary;
+  if (colorType === 'secondary') return kit.secondary;
+  if (colorType === 'trim') return kit.trim;
+  return '#ffffff';
+}
+
+// Export helper
+export function getPlayerKit(team, colorType) {
+  return getKitColor(team, colorType);
+}
 
 export const PLAYER = {
   radius: 24,
@@ -119,6 +140,10 @@ export const TERRACES = {
   left: { x: -80, y: 0, width: 80, height: 600, crowdRows: 8 },
   right: { x: 1280, y: 0, width: 80, height: 600, crowdRows: 8 },
 };
+
+// Exported kit colours for render.js
+export const FOXES_KIT = TEAM.FOXES_KIT;
+export const OTTERS_KIT = TEAM.OTTERS_KIT;
 
 // Exported for dossier text scanning
 export const CONFIG_KEYS = [

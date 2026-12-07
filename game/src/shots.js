@@ -4,6 +4,7 @@
 
 import { FIELD, STEP } from './config.js';
 import { SCREEN_PLAY, SCREEN_FULL_TIME } from './render.js';
+import { EVENT } from './world.js';
 
 export function stageShot(name, world, ball) {
   // Deterministic placement uses the seed from createWorld's random

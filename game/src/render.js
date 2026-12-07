@@ -2,7 +2,9 @@
 // Draws pitch, terraces, players, ball, shadows, effect layer
 // All coordinates in FIELD space (1280×720), scaled to canvas
 
-import { PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER } from './config.js';
+import { PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_AREA_TOP, GOAL_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM, CORNER_ARCS, TERRACES, SCOREBOARD, CLOCK, FPS_COUNTER, FIELD, PLAYER, BALL, TEAM_FOXES_KIT, TEAM_OTTERS_KIT, FOXES_KIT, OTTERS_KIT } from './config.js';
+import { drawClock, drawScoreboard, drawHalfTimeBanner, drawFullTimeBanner, drawGoalBanner } from './hud.js';
+import { matchClock } from './rules.js';
 
 export const SCREEN_TITLE = 'title';
 export const SCREEN_PLAY = 'play';

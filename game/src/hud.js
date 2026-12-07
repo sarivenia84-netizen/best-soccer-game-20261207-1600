@@ -1,7 +1,8 @@
 // Meadow Derby — hud.js
 // HUD: scoreboard, clock, goal banners, confetti
 
-import { HUD, MATCH } from './config.js';
+import { HUD, MATCH, FIELD } from './config.js';
+import { matchClock } from './rules.js';
 
 // HUD state
 let confettiParticles = [];
