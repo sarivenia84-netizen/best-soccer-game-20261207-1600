@@ -5,6 +5,7 @@
 import { FIELD, STEP } from './config.js';
 import { SCREEN_PLAY, SCREEN_FULL_TIME } from './render.js';
 import { EVENT } from './world.js';
+import { matchClock } from './rules.js';
 
 export function stageShot(name, world, ball) {
   // Deterministic placement uses the seed from createWorld's random
@@ -101,6 +102,8 @@ export function stageShot(name, world, ball) {
     // Start: pre-kick-off — ball at centre spot, both teams in their own halves in formation, score 0-0, clock 00', kickoff state
     screen = SCREEN_PLAY;
     // World state already set to kickoff above
+    matchClock.score = { FOXES: 0, OTTERS: 0 };
+    matchClock.elapsedGameSeconds = 0;
     best = { score: { FOXES: 0, OTTERS: 0 }, minutes: 0 };
   } else if (name === 'play') {
     // Play: mid-match action near the opposition (top) box — ball mid-flight toward the box, score 2-1 FOXES, clock 63', players spread in plausible positions with attackers near the box; screen 'play'
@@ -109,6 +112,10 @@ export function stageShot(name, world, ball) {
     world.state.elapsedGameSeconds = 63 * 60; // 63 minutes in game seconds
     world.state.matchMinutes = 63;
     world.state.score = { FOXES: 2, OTTERS: 1 };
+
+    // Thread matchClock singleton so HUD reads correct score/time
+    matchClock.score = { FOXES: 2, OTTERS: 1 };
+    matchClock.elapsedGameSeconds = 63 * 60;
 
     // Place players: attackers near top box, defenders deeper
     world.players.forEach(p => {
@@ -156,6 +163,10 @@ export function stageShot(name, world, ball) {
     world.state.elapsedGameSeconds = 90 * 60; // 90 minutes in game seconds
     world.state.matchMinutes = 90;
     world.state.score = { FOXES: 3, OTTERS: 2 };
+
+    // Thread matchClock singleton so HUD reads correct score/time
+    matchClock.score = { FOXES: 3, OTTERS: 2 };
+    matchClock.elapsedGameSeconds = 90 * 60;
 
     // Place players for full-time formation
     world.players.forEach(p => {
