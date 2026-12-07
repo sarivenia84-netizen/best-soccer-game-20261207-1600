@@ -77,33 +77,33 @@ export function drawScoreboard(context, score, bestScore, clock) {
   const { scoreFontSize, clockFontSize } = HUD;
 
   // Draw dark rounded rectangle background
-  // x = FIELD.width/2 - 320, y = 8, w = 640, h = 44
-  const rectX = FIELD.width / 2 - 320;
+  // x = FIELD.width/2 - 360, y = 8, w = 720, h = 44
+  const rectX = FIELD.width / 2 - 360;
   const rectY = 8;
-  const rectW = 640;
+  const rectW = 720;
   const rectH = 44;
   context.fillStyle = '#2a2a2a';
   context.fillRect(rectX, rectY, rectW, rectH);
 
   context.fillStyle = '#ffffff';
-  
-  // "MEADOW FOXES" - right-aligned at x+270 within the rect
+
+  // "MEADOW FOXES" - right-aligned at x+360 within the rect
   context.textAlign = 'right';
-  context.font = `${scoreFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-  context.fillText('MEADOW FOXES', rectX + 270, rectY + 28);
+  context.font = `${scoreFontSize - 2}px system-ui, -apple-system, "Segoe UI", sans-serif`;
+  context.fillText('MEADOW FOXES', rectX + 360, rectY + 28);
 
-  // Score "FOXES - OTTERS" - centered at x+320 within the rect
+  // Score "FOXES - OTTERS" - centered at x+360 within the rect
   context.textAlign = 'center';
-  context.fillText(`${score.FOXES} - ${score.OTTERS}`, rectX + 320, rectY + 28);
+  context.fillText(`${score.FOXES} - ${score.OTTERS}`, rectX + 360, rectY + 28);
 
-  // "CREEK OTTERS" - left-aligned at x+370 within the rect
+  // "CREEK OTTERS" - left-aligned at x+360 within the rect
   context.textAlign = 'left';
-  context.fillText('CREEK OTTERS', rectX + 370, rectY + 28);
+  context.fillText('CREEK OTTERS', rectX + 360, rectY + 28);
 
-  // Game minute from the single rules.js matchClock instance - right-aligned at x+632
+  // Game minute from the single rules.js matchClock instance - right-aligned at x+708
   context.textAlign = 'right';
   const gameTime = clock ? clock.getGameTime() : '00\'';
-  context.fillText(gameTime, rectX + 632, rectY + 28);
+  context.fillText(gameTime, rectX + 708, rectY + 28);
 }
 
 // Draw clock function - placed in scoreboard area at top-centre
@@ -135,11 +135,12 @@ export function drawHalfTimeBanner(context) {
 }
 
 // Draw full-time banner with clean single-box layout
-// ONE box centred: w 520, h 150, centred at FIELD.width/2, y = FIELD.height - 170
-// Rows at fixed dy offsets: 0: "FULL TIME"; 35: "Meadow Foxes 3 - 2 Creek Otters"; 75: winner line; 115: "Press R for rematch"
+// ONE box centred: w 520, h 160, centred at FIELD.width/2, y = FIELD.height - 170
+// Rows at fixed dy offsets within the same box: row1 at +0, row2 at +30, row3 at +72, row4 at +112
+// (box height 160) - increased row spacing and reduced font sizes
 export function drawFullTimeBanner(context, score) {
   const bannerWidth = 520;
-  const bannerHeight = 150;
+  const bannerHeight = 160;
   const centreX = FIELD.width / 2;
   const bannerY = FIELD.height - 170;
 
@@ -156,17 +157,17 @@ export function drawFullTimeBanner(context, score) {
   // "FULL TIME" at dy 0
   context.fillText('FULL TIME', centreX, bannerY + 32);
 
-  // "Meadow Foxes 3 - 2 Creek Otters" at dy 35
+  // "Meadow Foxes 3 - 2 Creek Otters" at dy 30 - font reduced to 24px
   context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText(`${score.FOXES > score.OTTERS ? 'Meadow Foxes' : score.OTTERS > score.FOXES ? 'Creek Otters' : 'Creek Otters'} ${score.FOXES} - ${score.OTTERS}`, centreX, bannerY + 35 + 24);
+  context.fillText(`${score.FOXES > score.OTTERS ? 'Meadow Foxes' : score.OTTERS > score.FOXES ? 'Creek Otters' : 'Creek Otters'} ${score.FOXES} - ${score.OTTERS}`, centreX, bannerY + 30 + 24);
 
-  // Winner line at dy 75
+  // Winner line at dy 72 - moved from +75 to +72
   context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText(winner, centreX, bannerY + 75);
+  context.fillText(winner, centreX, bannerY + 72);
 
-  // "Press R for rematch" at dy 115
+  // "Press R for rematch" at dy 112 - moved from +115 to +112
   context.font = '18px system-ui, -apple-system, "Segoe UI", sans-serif';
-  context.fillText('Press R for rematch', centreX, bannerY + 115);
+  context.fillText('Press R for rematch', centreX, bannerY + 112);
 }
 
 // Draw GOAL banner
