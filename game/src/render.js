@@ -321,13 +321,13 @@ export function createRenderer(canvas) {
     } else if (screen === 'play' || screen === 'paused') {
       drawField(context, worldState, players, ball);
 
-      // Draw HUD on top
-      drawMatchState(context, clock, screen === 'paused' ? true : false, false);
+      // Draw HUD on top - use matchClock singleton directly
+      drawMatchState(context, matchClock, screen === 'paused' ? true : false, false);
     } else if (screen === 'over') {
       drawField(context, worldState, players, ball);
 
       // Draw full-time banner (single box, no overlapping elements)
-      drawFullTimeBanner(context, clock ? clock.score : matchClock.score);
+      drawFullTimeBanner(context, matchClock.score);
     }
 
     // Draw FPS counter (debug)
