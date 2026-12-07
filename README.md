@@ -1,3 +1,5 @@
+[![make.fun entry](https://make.fun/badge/best-soccer-game-20261207-1600.svg)](https://make.fun/bounty/best-soccer-game-20261207-1600)
+
 # Meadow Derby - Noonday Five-a-Side
 
 Noonday five-a-side soccer, two teams of five, passing, stamina and reactive crowd.
