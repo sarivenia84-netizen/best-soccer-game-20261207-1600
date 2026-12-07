@@ -1,10 +1,7 @@
 // Meadow Derby — hud.js
-// Scoreboard, clock, stamina bars, banners (GOAL / HALF TIME / FULL TIME), confetti
+// HUD: scoreboard, clock, goal banners, confetti
 
-import { FIELD, HUD, MATCH } from './config.js';
-export const FIELD = FIELD;
-export const HUD = HUD;
-export const MATCH = MATCH;
+import { HUD, MATCH } from './config.js';
 
 // HUD state
 let confettiParticles = [];
@@ -15,14 +12,14 @@ let halfTimeBannerShown = false;
 function createConfetti(x, y, color) {
   const particles = [];
   const particleCount = HUD.goalConfettiCount;
-  
+
   for (let i = 0; i < particleCount; i++) {
     const angle = (Math.PI * 2 * i) / particleCount + Math.random() * 0.5;
     const velocity = 50 + Math.random() * 30;
     const vx = Math.cos(angle) * velocity;
     const vy = Math.sin(angle) * velocity - 20;
     const life = 1.0 + Math.random() * 0.5;
-    
+
     particles.push({
       x,
       y,
@@ -34,7 +31,7 @@ function createConfetti(x, y, color) {
       height: 5 + Math.random() * 5,
     });
   }
-  
+
   return particles;
 }
 
@@ -53,7 +50,7 @@ function updateConfetti(dt) {
     p.y += p.vy * dt;
     p.life -= dt;
     p.vy += 50 * dt; // gravity
-    
+
     if (p.life <= 0) {
       confettiParticles.splice(i, 1);
     }
@@ -99,7 +96,7 @@ export function drawScoreboard(context, score, bestScore) {
   context.fillText('Otters', FIELD.width - 40, 55);
 }
 
-// Export draw clock function
+// Draw clock function
 export function drawClock(context, clock) {
   const { clockFontSize } = HUD;
   const gameTime = clock.getGameTime();
@@ -168,17 +165,17 @@ export function drawStaminaBars(context, players) {
   const barHeight = HUD.staminaBarHeight;
   const barWidth = 120;
   const barGap = 10;
-  
+
   players.forEach((player, index) => {
     const x = 20 + index * (barWidth + barGap) + 20;
     const y = FIELD.groundY + 20;
-    
+
     // Background
     context.fillStyle = 'rgba(0, 0, 0, 0.5)';
     context.fillRect(x, y, barWidth, barHeight);
-    
+
     // Stamina fill (green when full, yellow when low, red when empty)
-    const staminaPercent = player.stamina / PLAYER.staminaMax;
+    const staminaPercent = player.stamina / player.staminaMax;
     let barColor;
     if (staminaPercent > 0.5) {
       barColor = '#4CAF50'; // green
@@ -187,10 +184,10 @@ export function drawStaminaBars(context, players) {
     } else {
       barColor = '#F44336'; // red
     }
-    
+
     context.fillStyle = barColor;
     context.fillRect(x, y, barWidth * staminaPercent, barHeight);
-    
+
     // Player label
     context.fillStyle = '#ffffff';
     context.font = '12px system-ui, -apple-system, "Segoe UI", sans-serif';
@@ -208,28 +205,28 @@ export function triggerGoalConfetti(x, y, teamColor) {
 export function drawHUD(context, clock, players, showHalfTime = false, showFullTime = false) {
   // Draw clock
   drawClock(context, clock);
-  
+
   // Draw scoreboard
   drawScoreboard(context, matchClock.score, 0);
-  
+
   // Update and draw confetti
   const dt = 1 / 60;
   updateConfetti(dt);
   drawConfetti(context);
-  
+
   // Draw stamina bars
   drawStaminaBars(context, players);
-  
+
   // Draw half-time banner
   if (showHalfTime) {
     drawHalfTimeBanner(context);
   }
-  
+
   // Draw full-time banner
   if (showFullTime) {
     drawFullTimeBanner(context, matchClock.score);
   }
-  
+
   // Draw goal banner if recently scored
   if (matchClock.goalTimeSinceLast < 2 && matchClock.isInProgress()) {
     drawGoalBanner(context);

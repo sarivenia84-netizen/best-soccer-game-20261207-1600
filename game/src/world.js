@@ -3,21 +3,10 @@
 // step(dt, direction, sprintFlag) returns events bitmask
 
 import { FIELD, STEP } from './config.js';
-export const FIELD = FIELD;
-export const STEP = STEP;
 import { createPlayer } from './players.js';
-export const createPlayer = createPlayer;
 import { createBall } from './ball.js';
-export const createBall = createBall;
 import { PENALTY_AREA_TOP, PENALTY_AREA_BOTTOM, GOAL_TOP, GOAL_BOTTOM } from './pitch.js';
-export const PENALTY_AREA_TOP = PENALTY_AREA_TOP;
-export const PENALTY_AREA_BOTTOM = PENALTY_AREA_BOTTOM;
-export const GOAL_TOP = GOAL_TOP;
-export const GOAL_BOTTOM = GOAL_BOTTOM;
 import { aiGoalkeeper, aiTeammate, aiOpponent } from './ai.js';
-export const aiGoalkeeper = aiGoalkeeper;
-export const aiTeammate = aiTeammate;
-export const aiOpponent = aiOpponent;
 
 // Event flags (bitmask)
 export const EVENT = {
@@ -222,31 +211,15 @@ export function createWorld(random) {
   // Check if ball is in goal area
   function checkGoal() {
     // Check top goal (Foxes' goal at top)
-    // GOAL_TOP: x=(1280-200)/2=540, y=goalAreaHeight/2 - goalHeight/2, width=200, height=120
-    // Actually from pitch.js: GOAL_TOP = { x: (FIELD.width - PITCH.goalWidth)/2, y: PITCH.goalAreaHeight/2 - PITCH.goalHeight/2, width: PITCH.goalWidth, height: PITCH.goalHeight }
-    // = { x: 540, y: 60 - 60, width: 200, height: 120 } = { x: 540, y: 0, width: 200, height: 120 }
-    // Wait, that puts the top goal at y=0 which is the top of the pitch. Let me use the pitch definitions.
-
-    // Actually, from pitch.js:
-    // GOAL_TOP = { x: (FIELD.width - PITCH.goalWidth)/2, y: PITCH.goalAreaHeight/2 - PITCH.goalHeight/2, width: PITCH.goalWidth, height: PITCH.goalHeight }
-    // With goalWidth=200, goalHeight=120, goalAreaHeight=120:
-    //   x = (1280-200)/2 = 540
-    //   y = 120/2 - 120/2 = 0
-    //   width = 200, height = 120
-    // So top goal spans x: 540-740, y: 0-120 (at the very top of the pitch)
-
-    // GOAL_BOTTOM = { x: (FIELD.width - PITCH.goalWidth)/2, y: FIELD.groundY - PITCH.goalAreaHeight + PITCH.goalAreaHeight/2 - PITCH.goalHeight/2, ... }
-    // = { x: 540, y: 600 - 120 + 60 - 60, width: 200, height: 120 }
-    // = { x: 540, y: 480, width: 200, height: 120 }
-    // So bottom goal spans x: 540-740, y: 480-600 (at the bottom)
-
-    // Check top goal (Foxes scoring - the ball goes INTO the top goal from playing area)
-    // The playing area is above groundY (600), so top goal is at y 0-120
-    // Bottom goal is at y 480-600
+    // From pitch.js: GOAL_TOP = { x: 540, y: 0, width: 200, height: 120 }
+    // Bottom goal: GOAL_BOTTOM = { x: 540, y: 480, width: 200, height: 120 }
 
     let goalScored = null; // 'FOXES' or 'OTTERS'
 
     // Check top goal - ball x must be in goal area, y must be in goal area
+    // Top goal spans x: 540-740, y: 0-120
+    // Bottom goal spans x: 540-740, y: 480-600
+
     const ballInTopGoal = ball.x > 540 && ball.x < 740 && ball.y > 0 && ball.y < 120;
     const ballInBottomGoal = ball.x > 540 && ball.x < 740 && ball.y > 480 && ball.y < 600;
 

@@ -3,26 +3,15 @@
 // No network, no external libraries, everything drawn with canvas 2D and WebAudio
 
 import { FIELD, STEP } from './config.js';
-export const FIELD = FIELD;
-export const STEP = STEP;
 import { createRandom } from './random.js';
-export const createRandom = createRandom;
 import { createWorld } from './world.js';
-export const createWorld = createWorld;
 import { createInput } from './input.js';
-export const createInput = createInput;
 import { createRenderer } from './render.js';
-export { createRenderer, SCREEN_TITLE, SCREEN_PLAY, SCREEN_FULL_TIME, SCREEN_HALF_TIME };
 import { stageShot } from './shots.js';
-export { stageShot };
 import { MatchClock } from './rules.js';
-export { MatchClock };
 import { aiTeammate, aiOpponent, aiGoalkeeper } from './ai.js';
-export { aiTeammate, aiOpponent, aiGoalkeeper };
 import { createBall } from './ball.js';
-export const createBall = createBall;
 import { triggerGoalConfetti } from './hud.js';
-export { triggerGoalConfetti };
 
 // Global match clock instance (created after module loads)
 export let matchClock = new MatchClock();

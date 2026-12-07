@@ -2,9 +2,6 @@
 // Match clock, score, kick-offs, halves, full time state machine
 
 import { FIELD, MATCH, PITCH } from './config.js';
-export const FIELD = FIELD;
-export const MATCH = MATCH;
-export const PITCH = PITCH;
 
 // Match state
 export const MATCH_STATE = {
@@ -68,11 +65,11 @@ export class MatchClock {
     this.score[team] += 1;
     this.lastGoalTime = this.elapsedGameSeconds;
     this.lastScorer = team;
-    
+
     // Announce goal
     const teamName = team === 'FOXES' ? 'Meadow Foxes' : 'Creek Otters';
     announce(`Goal! ${teamName} lead ${this.score[team]}-${this.score[team === 'FOXES' ? 'OTTERS' : 'FOXES']}`);
-    
+
     // Full time check - if we've reached 90 minutes
     if (this.elapsedGameSeconds >= MATCH.matchDurationMinutes * 60 && this.state !== MATCH_STATE.FULL_TIME) {
       this.goFullTime();
@@ -125,21 +122,21 @@ function announce(message) {
 export function takeKickOff(team, ball, players) {
   // Reset ball to center
   ball.reset();
-  
+
   // Set initial player positions
   players.forEach(p => {
     p.x = p.startX;
     p.y = p.startY;
     p.vx = 0;
     p.vy = 0;
-    p.stamina = PLAYER.staminaMax;
+    p.stamina = 100;
     p.isSprinting = false;
   });
-  
+
   // Announce kick-off
   const teamName = team === 'FOXES' ? 'Meadow Foxes' : 'Creek Otters';
   announce(`${teamName} kick-off!`);
-  
+
   return { type: KICK_OFF_STATE.IN_PLAY, team };
 }
 
@@ -152,14 +149,14 @@ export function takeHalfTimeSwap(players, ball, teams) {
     // Swap stamina states
     const tempSprint = p.isSprinting;
     p.isSprinting = false;
-    p.stamina = PLAYER.staminaMax;
+    p.stamina = 100;
   });
-  
+
   // Reset ball
   ball.reset();
-  
+
   announce('Teams change ends at half time.');
-  
+
   return MATCH_STATE.HALFTIME;
 }
 
