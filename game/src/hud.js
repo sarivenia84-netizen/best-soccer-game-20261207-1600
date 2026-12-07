@@ -2,7 +2,6 @@
 // Scoreboard, clock, stamina bars, banners (GOAL / HALF TIME / FULL TIME), confetti
 
 import { FIELD, HUD, MATCH } from './config.js';
-import { toggleMute } from './audio.js';
 
 // HUD state
 let confettiParticles = [];
@@ -72,36 +71,36 @@ function drawConfetti(context) {
 }
 
 // Draw scoreboard
-function drawScoreboard(context, score, bestScore) {
+export function drawScoreboard(context, score, bestScore) {
   const { panelWidth, panelHeight, scoreFontSize } = HUD;
-  
+
   // Draw panel background
   context.fillStyle = '#2a2a2a';
   context.fillRect(FIELD.width - panelWidth, 0, panelWidth, panelHeight);
-  
+
   // Team names / scores
   context.fillStyle = '#ffffff';
   context.font = `${scoreFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
   context.textAlign = 'center';
-  
+
   // Left team score
   const leftScore = score.FOXES;
   context.fillText(`${leftScore}`, FIELD.width - panelWidth + 80, 35);
-  
+
   // Right team score
   const rightScore = score.OTTERS;
   context.fillText(`${rightScore}`, FIELD.width - 80, 35);
-  
+
   // Label
   context.fillText('Foxes', FIELD.width - panelWidth + 40, 55);
   context.fillText('Otters', FIELD.width - 40, 55);
 }
 
-// Draw clock
-function drawClock(context, clock) {
+// Export draw clock function
+export function drawClock(context, clock) {
   const { clockFontSize } = HUD;
   const gameTime = clock.getGameTime();
-  
+
   context.fillStyle = '#ffffff';
   context.font = `${clockFontSize}px system-ui, -apple-system, "Segoe UI", sans-serif`;
   context.textAlign = 'right';
@@ -109,13 +108,13 @@ function drawClock(context, clock) {
 }
 
 // Draw half-time banner
-function drawHalfTimeBanner(context) {
+export function drawHalfTimeBanner(context) {
   const height = 60;
   const width = FIELD.width;
-  
+
   context.fillStyle = 'rgba(255, 255, 0, 0.8)';
   context.fillRect(0, FIELD.groundY + 20, width, height);
-  
+
   context.fillStyle = '#000000';
   context.font = '32px system-ui, -apple-system, "Segoe UI", sans-serif';
   context.textAlign = 'center';
@@ -123,23 +122,23 @@ function drawHalfTimeBanner(context) {
 }
 
 // Draw full-time banner
-function drawFullTimeBanner(context, score) {
+export function drawFullTimeBanner(context, score) {
   const height = 80;
   const width = FIELD.width;
-  
+
   const winner = score.FOXES > score.OTTERS ? 'FOXES' : score.OTTERS > score.FOXES ? 'OTTERS' : 'DRAW';
-  
+
   context.fillStyle = 'rgba(255, 255, 0, 0.9)';
   context.fillRect(0, FIELD.groundY + 20, width, height);
-  
+
   context.fillStyle = '#000000';
   context.font = '36px system-ui, -apple-system, "Segoe UI", sans-serif';
   context.textAlign = 'center';
   context.fillText(`FULL TIME`, FIELD.width / 2, FIELD.groundY + 50);
-  
+
   context.font = '24px system-ui, -apple-system, "Segoe UI", sans-serif';
   context.fillText(`Final: Foxes ${score.FOXES} - ${score.OTTERS} Otters`, FIELD.width / 2, FIELD.groundY + 75);
-  
+
   if (winner !== 'DRAW') {
     context.fillText(`Winner: ${winner}`, FIELD.width / 2, FIELD.groundY + 95);
   } else {
@@ -148,13 +147,13 @@ function drawFullTimeBanner(context, score) {
 }
 
 // Draw GOAL banner
-function drawGoalBanner(context) {
+export function drawGoalBanner(context) {
   const height = 50;
   const width = FIELD.width;
-  
+
   context.fillStyle = 'rgba(255, 215, 0, 0.9)';
   context.fillRect(0, FIELD.groundY + FIELD.terraceHeight - height, width, height);
-  
+
   context.fillStyle = '#000000';
   context.font = '32px system-ui, -apple-system, "Segoe UI", sans-serif';
   context.textAlign = 'center';
@@ -162,7 +161,7 @@ function drawGoalBanner(context) {
 }
 
 // Draw stamina bars for all players
-function drawStaminaBars(context, players) {
+export function drawStaminaBars(context, players) {
   const barHeight = HUD.staminaBarHeight;
   const barWidth = 120;
   const barGap = 10;

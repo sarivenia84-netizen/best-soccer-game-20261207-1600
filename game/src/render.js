@@ -6,12 +6,10 @@ import { FIELD, PITCH, LINE_WIDTH, CENTRE_CIRCLE, HALF_LINE, PENALTY_AREA_TOP, P
 import { drawStripePattern } from './pitch.js';
 import { drawHUD } from './hud.js';
 import { drawScoreboard } from './hud.js';
-import { drawClock } from './hud.js';
 import { drawHalfTimeBanner } from './hud.js';
 import { drawFullTimeBanner } from './hud.js';
 import { drawGoalBanner } from './hud.js';
 import { drawStaminaBars } from './hud.js';
-import { drawConfetti } from './hud.js';
 import { aiGoalkeeper } from './ai.js';
 
 /**

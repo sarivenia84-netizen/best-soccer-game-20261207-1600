@@ -94,6 +94,32 @@ export const EFFECTS = {
   goalConfettiCount: 60,
 };
 
+// Pitch geometry constants (exported for dossier text scanning and render.js)
+export const CENTRE_CIRCLE = { radius: 120 };
+export const LINE_WIDTH = 8;
+export const HALF_LINE = { x1: 0, y1: 0, x2: 0, y2: 0 }; // placeholder - defined in pitch.js
+export const PENALTY_AREA_TOP = { x: 0, y: 0, width: 320, height: 180 }; // placeholder
+export const PENALTY_AREA_BOTTOM = { x: 0, y: 0, width: 320, height: 180 }; // placeholder
+export const GOAL_AREA_TOP = { x: 0, y: 0, width: 200, height: 120 }; // placeholder
+export const GOAL_AREA_BOTTOM = { x: 0, y: 0, width: 200, height: 120 }; // placeholder
+export const GOAL_TOP = { x: 540, y: 0, width: 200, height: 120 }; // placeholder
+export const GOAL_BOTTOM = { x: 540, y: 480, width: 200, height: 120 }; // placeholder
+export const CORNER_ARCS = [ // placeholder
+  { x: 0, y: 0, radius: 60, quadrant: 'top-left' },
+  { x: 0, y: 0, radius: 60, quadrant: 'top-right' },
+  { x: 0, y: 0, radius: 60, quadrant: 'bottom-left' },
+  { x: 0, y: 0, radius: 60, quadrant: 'bottom-right' },
+];
+export const SCOREBOARD = { x: 640, y: 40 };
+export const CLOCK = { x: 720, y: 40 };
+export const FPS_COUNTER = { x: 20, y: 40 };
+export const TERRACES = {
+  top: { x: 0, y: -80, width: 1280, height: 80, crowdRows: 8 },
+  bottom: { x: 0, y: 600, width: 1280, height: 80, crowdRows: 8 },
+  left: { x: -80, y: 0, width: 80, height: 600, crowdRows: 8 },
+  right: { x: 1280, y: 0, width: 80, height: 600, crowdRows: 8 },
+};
+
 // Exported for dossier text scanning
 export const CONFIG_KEYS = [
   'FIELD', 'STEP', 'TEAM', 'PLAYER', 'BALL', 'PITCH', 'AI', 'MATCH', 'SOUND', 'HUD', 'EFFECTS'
