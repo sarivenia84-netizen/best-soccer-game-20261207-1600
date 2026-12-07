@@ -77,33 +77,33 @@ export function drawScoreboard(context, score, bestScore, clock) {
   const { scoreFontSize, clockFontSize } = HUD;
 
   // Draw dark rounded rectangle background
-  // x = FIELD.width/2 - 360, y = 8, w = 720, h = 44
-  const rectX = FIELD.width / 2 - 360;
+  // x = FIELD.width/2 - 380, y = 8, w = 760, h = 44
+  const rectX = FIELD.width / 2 - 380;
   const rectY = 8;
-  const rectW = 720;
+  const rectW = 760;
   const rectH = 44;
   context.fillStyle = '#2a2a2a';
   context.fillRect(rectX, rectY, rectW, rectH);
 
   context.fillStyle = '#ffffff';
 
-  // "MEADOW FOXES" - right-aligned at x+360 within the rect
+  // "MEADOW FOXES" - right-aligned at x+300 within the rect
   context.textAlign = 'right';
   context.font = `${scoreFontSize - 2}px system-ui, -apple-system, "Segoe UI", sans-serif`;
-  context.fillText('MEADOW FOXES', rectX + 360, rectY + 28);
+  context.fillText('MEADOW FOXES', rectX + 300, rectY + 28);
 
-  // Score "FOXES - OTTERS" - centered at x+360 within the rect
+  // Score "FOXES - OTTERS" - centered at x+380 within the rect
   context.textAlign = 'center';
-  context.fillText(`${score.FOXES} - ${score.OTTERS}`, rectX + 360, rectY + 28);
+  context.fillText(`${score.FOXES} - ${score.OTTERS}`, rectX + 380, rectY + 28);
 
-  // "CREEK OTTERS" - left-aligned at x+360 within the rect
+  // "CREEK OTTERS" - left-aligned at x+460 within the rect
   context.textAlign = 'left';
-  context.fillText('CREEK OTTERS', rectX + 360, rectY + 28);
+  context.fillText('CREEK OTTERS', rectX + 460, rectY + 28);
 
-  // Game minute from the single rules.js matchClock instance - right-aligned at x+708
+  // Game minute from the single rules.js matchClock instance - right-aligned at x+752
   context.textAlign = 'right';
   const gameTime = clock ? clock.getGameTime() : '00\'';
-  context.fillText(gameTime, rectX + 708, rectY + 28);
+  context.fillText(gameTime, rectX + 752, rectY + 28);
 }
 
 // Draw clock function - placed in scoreboard area at top-centre
