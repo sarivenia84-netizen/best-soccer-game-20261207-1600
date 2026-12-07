@@ -103,6 +103,31 @@ export const CORNER_ARCS = [
   { x: FIELD.width, y: FIELD.groundY, radius: PITCH.cornerArcRadius, quadrant: 'bottom-right' },
 ];
 
+// Draw the horizontal stripe pattern on the ground
+export function drawStripePattern(context) {
+  // Base ground color
+  context.fillStyle = '#228B22'; // forest green
+  context.fillRect(0, 0, context.canvas.width, context.canvas.height);
+
+  // Draw horizontal stripe pattern
+  const stripeHeight = PITCH.stripeHeight;
+  const stripeColors = PITCH.stripeColors;
+
+  for (let y = 0; y < FIELD.groundY; y += stripeHeight * 2) {
+    // Two stripes: light then dark
+    const y1 = y;
+    const y2 = y + stripeHeight;
+
+    if (y2 <= FIELD.groundY) {
+      context.fillStyle = stripeColors[0]; // light green
+      context.fillRect(0, y1, FIELD.width, stripeHeight);
+
+      context.fillStyle = stripeColors[1]; // dark green
+      context.fillRect(0, y2, FIELD.width, stripeHeight);
+    }
+  }
+}
+
 // Terraces drawing data - four sides
 export const TERRACES = {
   // Top terrace: spans width of field, height above pitch

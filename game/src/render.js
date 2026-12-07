@@ -13,6 +13,16 @@ import { drawStaminaBars } from './hud.js';
 import { aiGoalkeeper } from './ai.js';
 
 /**
+ * Screen state constants used throughout the game.
+ * These match the screen values used in main.js and shots.js.
+ */
+export const SCREEN_TITLE = 'title';
+export const SCREEN_PLAY = 'play';
+export const SCREEN_PAUSED = 'paused';
+export const SCREEN_HALF_TIME = 'half_time';
+export const SCREEN_FULL_TIME = 'over';
+
+/**
  * Creates a renderer for the canvas.
  * @param {HTMLCanvasElement} canvas - The canvas element
  * @returns {object} Renderer with draw method
