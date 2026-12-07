@@ -91,9 +91,7 @@ export class MatchClock {
   /** Get current game time string */
   getGameTime() {
     const totalMinutes = Math.floor(this.elapsedGameSeconds / 60);
-    const minutes = totalMinutes % 60;
-    const seconds = Math.floor(this.elapsedGameSeconds) % 60;
-    return `${minutes}'${seconds < 10 ? '0' : ''}${seconds}"`;
+    return `${totalMinutes}'`;
   }
 
   /** Get current match state */
